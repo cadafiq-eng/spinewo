@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- background rounded square -->
+  <rect width="512" height="512" rx="112" fill="#2D6A4F"/>
+  <!-- subtle inner circle decoration -->
+  <circle cx="256" cy="256" r="210" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+  <!-- spine / leaf shape -->
+  <path d="M256 90 C256 90 172 148 172 232 C172 296 208 344 256 364 C304 344 340 296 340 232 C340 148 256 90 256 90Z"
+        fill="rgba(255,255,255,0.18)" stroke="white" stroke-width="6" stroke-linejoin="round"/>
+  <!-- inner leaf -->
+  <path d="M256 140 C256 140 216 176 216 224 C216 262 232 292 256 304 C280 292 296 262 296 224 C296 176 256 140 256 140Z"
+        fill="white"/>
+  <!-- center vein -->
+  <line x1="256" y1="140" x2="256" y2="304" stroke="rgba(45,106,79,0.35)" stroke-width="3"/>
+  <!-- v.1 badge -->
+  <rect x="178" y="370" width="156" height="52" rx="26" fill="rgba(255,255,255,0.15)"/>
+  <text x="256" y="403" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="28" font-weight="700" fill="white" letter-spacing="1">v.1</text>
+</svg>

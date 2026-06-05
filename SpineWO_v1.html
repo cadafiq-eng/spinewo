@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SpineWO v.1">
+  <!-- PWA Manifest inline -->
+  <link rel="manifest" href="manifest.json">
+  <!-- iOS PWA icons (SVG favicon fallback) -->
+  <link rel="apple-touch-icon" href="icon-192.svg">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<title>SpineWO v.1 — Ejercicio con Seguridad</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F2F0EB;
+  --surface: #FFFFFF;
+  --surface2: #F8F6F2;
+  --border: #E4E0D8;
+  --text: #1A1814;
+  --text2: #6B6560;
+  --text3: #9E9890;
+  --accent: #2D6A4F;
+  --accent2: #52B788;
+  --accent-light: #D8F3DC;
+  --warn: #E76F51;
+  --warn-light: #FDE8E2;
+  --info: #457B9D;
+  --info-light: #D6EAF8;
+  --gold: #C9A84C;
+  --gold-light: #FDF3DC;
+  --red: #C0392B;
+  --red-light: #FADBD8;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 2px 12px rgba(0,0,0,0.07);
+  --shadow-md: 0 6px 24px rgba(0,0,0,0.10);
+}
+
+/* ── DARK MODE VARIABLES ─────────────────── */
+[data-theme="dark"] {
+  --bg: #0F1410;
+  --surface: #1A2018;
+  --surface2: #222B20;
+  --border: #2E3A2B;
+  --text: #EAE8E2;
+  --text2: #96A090;
+  --text3: #5A6656;
+  --accent: #52B788;
+  --accent2: #74C69D;
+  --accent-light: #1A3326;
+  --warn: #E76F51;
+  --warn-light: #2E1A14;
+  --info: #5BA4CC;
+  --info-light: #132030;
+  --gold: #D4A853;
+  --gold-light: #2A2010;
+  --red: #E05A4B;
+  --red-light: #2A1210;
+  --shadow: 0 2px 12px rgba(0,0,0,0.30);
+  --shadow-md: 0 6px 24px rgba(0,0,0,0.40);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html, body {
+  height: 100%;
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 17px;
+  overscroll-behavior: none;
+}
+
+#app {
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ── SCREENS ─────────────────────────────── */
+.screen { display: none; }
+.screen.active { display: block; animation: fadeUp .35s ease; }
+
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(18px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+
+/* ── ONBOARDING ─────────────────────────── */
+#onboarding {
+  min-height: 100vh;
+  padding: 56px 24px 40px;
+  display: flex;
+  flex-direction: column;
+}
+
+.logo-mark {
+  width: 64px; height: 64px;
+  background: var(--accent);
+  border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 28px;
+  box-shadow: 0 8px 24px rgba(45,106,79,0.30);
+}
+
+.logo-mark svg { width:36px; height:36px; }
+
+.onboard-title {
+  font-size: 32px; font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+  margin-bottom: 10px;
+}
+
+.onboard-sub {
+  font-size: 16px; color: var(--text2);
+  line-height: 1.6;
+  margin-bottom: 36px;
+}
+
+.profile-label {
+  font-size: 11px; font-weight: 600; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--text3);
+  margin-bottom: 12px;
+}
+
+.profile-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+
+.profile-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 14px;
+  transition: all .2s;
+}
+.profile-card:active { transform: scale(.98); }
+.profile-card.selected {
+  border-color: var(--accent);
+  background: var(--accent-light);
+}
+
+.profile-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+
+.p-general .profile-icon { background: #D8F3DC; }
+.p-lumbar  .profile-icon { background: #FDE8E2; }
+.p-cervical .profile-icon { background: #D6EAF8; }
+.p-combined .profile-icon { background: #FDF3DC; }
+
+.profile-info h4 { font-weight: 600; font-size: 17px; }
+.profile-info p  { font-size: 15px; color: var(--text2); margin-top: 2px; }
+
+.freq-label {
+  font-size: 11px; font-weight: 600; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--text3);
+  margin-bottom: 12px;
+}
+
+.freq-grid { display: flex; gap: 10px; margin-bottom: 36px; }
+
+.freq-btn {
+  flex: 1;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .2s;
+}
+.freq-btn:active { transform: scale(.97); }
+.freq-btn.selected { border-color: var(--accent); background: var(--accent-light); }
+.freq-btn .freq-num { font-size: 22px; font-weight: 700; color: var(--accent); }
+.freq-btn .freq-sub { font-size: 13px; color: var(--text2); margin-top: 2px; }
+
+.btn-start {
+  width: 100%; padding: 17px;
+  background: var(--accent);
+  color: white; font-family: 'DM Sans', sans-serif;
+  font-size: 16px; font-weight: 600;
+  border: none; border-radius: var(--radius);
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(45,106,79,0.30);
+  transition: all .2s;
+}
+.btn-start:active { transform: scale(.98); box-shadow: none; }
+
+/* ── NAV BAR ─────────────────────────────── */
+.nav-bar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 430px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+  z-index: 100;
+  display: none;
+}
+
+.nav-bar.visible { display: flex; }
+
+.nav-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 4px; cursor: pointer; padding: 6px 0;
+  transition: all .15s;
+}
+.nav-item:active { transform: scale(.92); }
+.nav-icon { font-size: 20px; line-height: 1; }
+.nav-label { font-size: 11px; font-weight: 600; color: var(--text3); letter-spacing: .3px; }
+.nav-item.active .nav-label { color: var(--accent); }
+.nav-item.active .nav-icon { filter: none; }
+.nav-dot {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--accent);
+  display: none;
+}
+.nav-item.active .nav-dot { display: block; }
+
+/* ── PAGE WRAPPER ────────────────────────── */
+.page-wrap {
+  padding-bottom: 100px;
+}
+
+/* ── DASHBOARD ───────────────────────────── */
+.dash-header {
+  background: var(--accent);
+  padding: 52px 24px 32px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+
+.dash-header::before {
+  content: '';
+  position: absolute; top:-40px; right:-40px;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.07);
+}
+.dash-header::after {
+  content: '';
+  position: absolute; bottom:-60px; right: 20px;
+  width: 140px; height: 140px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.05);
+}
+
+.dash-greeting { font-size: 13px; opacity:.75; margin-bottom: 4px; font-weight: 500; }
+.dash-title { font-size: 26px; font-weight: 700; letter-spacing: -.4px; }
+.dash-profile-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: rgba(255,255,255,0.18);
+  border-radius: 20px; padding: 4px 12px 4px 8px;
+  font-size: 12px; font-weight: 600; margin-top: 10px;
+}
+
+.progress-ring-wrap {
+  position: absolute; top: 24px; right: 24px;
+  display: flex; flex-direction: column; align-items: center;
+}
+.ring-label { font-size: 12px; color: rgba(255,255,255,.7); margin-top: 4px; font-weight:500; }
+
+.ring-svg { transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: rgba(255,255,255,0.2); stroke-width: 4; }
+.ring-fill { fill: none; stroke: white; stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset .6s ease; }
+.ring-text { font-size: 14px; font-weight: 700; fill: white; }
+
+.week-strip {
+  background: var(--surface);
+  margin: 16px 16px 0;
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.week-strip-title {
+  font-size: 11px; font-weight: 600; letter-spacing: .8px;
+  text-transform: uppercase; color: var(--text3); margin-bottom: 12px;
+}
+
+.days-row { display: flex; gap: 6px; }
+.day-bubble {
+  flex: 1; aspect-ratio: 1;
+  border-radius: 10px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2px;
+  cursor: pointer; transition: all .15s;
+  border: 2px solid transparent;
+  background: var(--surface2);
+}
+.day-bubble:active { transform: scale(.94); }
+.day-bubble.today { border-color: var(--accent); }
+.day-bubble.done  { background: var(--accent); }
+.day-bubble.skipped { background: var(--border); }
+.day-label  { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .5px; }
+.day-num    { font-size: 16px; font-weight: 700; color: var(--text); }
+.day-bubble.done .day-label, .day-bubble.done .day-num { color: white; }
+.day-bubble.today .day-label, .day-bubble.today .day-num { color: var(--accent); }
+
+.card-section { padding: 20px 16px 0; }
+
+.section-heading {
+  font-size: 13px; font-weight: 600; letter-spacing: .8px;
+  text-transform: uppercase; color: var(--text3); margin-bottom: 12px;
+}
+
+.today-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: all .2s;
+  border: 1.5px solid var(--border);
+  display: flex; align-items: center; gap: 14px;
+}
+.today-card:active { transform: scale(.99); box-shadow: none; }
+.today-card-icon {
+  width: 48px; height: 48px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; flex-shrink: 0;
+}
+
+.today-card-body { flex: 1; }
+.today-card-body h3 { font-size: 18px; font-weight: 700; }
+.today-card-body p  { font-size: 15px; color: var(--text2); margin-top: 2px; }
+.today-card-arrow { font-size: 18px; color: var(--text3); }
+
+.stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.stat-card {
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+.stat-value { font-size: 28px; font-weight: 700; }
+.stat-label { font-size: 15px; color: var(--text2); margin-top: 2px; }
+.stat-card.accent { background: var(--accent); }
+.stat-card.accent .stat-value, .stat-card.accent .stat-label { color: white; }
+
+.complete-day-btn, .skip-day-btn {
+  border: none; border-radius: var(--radius);
+  cursor: pointer; font-family: 'DM Sans', sans-serif;
+  font-size: 15px; font-weight: 600;
+  padding: 15px 20px; transition: all .2s; width: 100%;
+}
+.complete-day-btn {
+  background: var(--accent); color: white;
+  box-shadow: 0 6px 16px rgba(45,106,79,0.28);
+}
+.complete-day-btn:active { transform: scale(.98); box-shadow: none; }
+.skip-day-btn {
+  background: var(--surface);
+  color: var(--text2);
+  border: 1.5px solid var(--border);
+}
+.skip-day-btn:active { transform: scale(.98); }
+
+/* ── EXERCISE LIST SCREEN ─────────────────── */
+.exlist-header {
+  padding: 52px 20px 20px;
+  position: relative;
+}
+.exlist-header h1 { font-size: 26px; font-weight: 700; letter-spacing: -.4px; }
+.exlist-header p  { font-size: 14px; color: var(--text2); margin-top: 4px; }
+
+.tabs-scroll {
+  display: flex; gap: 8px;
+  overflow-x: auto; padding: 0 20px 16px;
+  scrollbar-width: none;
+}
+.tabs-scroll::-webkit-scrollbar { display: none; }
+
+.tab-pill {
+  white-space: nowrap;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all .15s;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text2);
+}
+.tab-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+.exercise-list { padding: 0 16px; display: flex; flex-direction: column; gap: 12px; }
+
+.ex-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  border-left: 4px solid var(--accent);
+  cursor: pointer;
+  transition: all .2s;
+}
+.ex-card:active { transform: scale(.99); }
+.ex-card.warn-border { border-left-color: var(--warn); }
+.ex-card.info-border { border-left-color: var(--info); }
+.ex-card.gold-border { border-left-color: var(--gold); }
+
+.ex-card-top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+.ex-icon { font-size: 28px; line-height: 1; flex-shrink: 0; }
+.ex-meta { flex: 1; }
+.ex-name { font-size: 17px; font-weight: 700; }
+.ex-dose { font-size: 14px; color: var(--text2); margin-top: 2px; }
+.ex-timer-btn {
+  background: var(--accent); color: white;
+  border: none; border-radius: 20px;
+  padding: 6px 14px; font-size: 14px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  transition: all .15s;
+}
+.ex-timer-btn:active { transform: scale(.95); }
+
+/* SVG illustration */
+.ex-illustration {
+  background: var(--surface2);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  margin-bottom: 10px;
+  display: flex; align-items: center; justify-content: center;
+  min-height: 120px;
+  overflow: hidden;
+}
+
+.ex-illustration svg { max-width: 100%; }
+
+.ex-steps { font-size: 15px; color: var(--text2); line-height: 1.7; }
+.ex-steps li { margin-left: 16px; }
+.ex-steps strong { color: var(--text); }
+
+.tip-box {
+  background: var(--gold-light);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 15px; color: #7D6015;
+  margin-top: 10px;
+}
+
+.warn-box {
+  background: var(--warn-light);
+  border-left: 3px solid var(--warn);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 15px; color: #8B3A25;
+  margin-top: 10px;
+}
+
+.info-box {
+  background: var(--info-light);
+  border-left: 3px solid var(--info);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 15px; color: #2C5F7A;
+  margin-top: 10px;
+}
+
+.tags-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tag {
+  background: var(--accent-light); color: var(--accent);
+  font-size: 13px; font-weight: 600; padding: 5px 12px;
+  border-radius: 20px;
+}
+.tag.warn { background: var(--warn-light); color: var(--warn); }
+.tag.info { background: var(--info-light); color: var(--info); }
+
+.alert-banner {
+  margin: 0 16px 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 15px; line-height: 1.6;
+}
+.alert-banner.warn { background: var(--warn-light); color: #8B3A25; border-left: 3px solid var(--warn); }
+.alert-banner.info { background: var(--info-light); color: #2C5F7A; border-left: 3px solid var(--info); }
+.alert-banner.success { background: var(--accent-light); color: #1A4731; border-left: 3px solid var(--accent); }
+
+/* checklist */
+.checklist { background: var(--surface); border-radius: var(--radius); padding: 12px; box-shadow: var(--shadow); }
+.check-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 8px;
+  border-radius: 8px; cursor: pointer; transition: all .2s;
+  font-size: 15px;
+}
+.check-item:active { transform: scale(.98); }
+.check-item.done { text-decoration: line-through; color: var(--text3); background: var(--surface2); }
+.check-box {
+  width: 22px; height: 22px; border-radius: 6px;
+  border: 2px solid var(--accent); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.check-item.done .check-box { background: var(--accent); border-color: var(--accent); }
+.check-mark { color: white; font-size: 13px; display: none; }
+.check-item.done .check-mark { display: block; }
+
+/* ── TIMER SCREEN ─────────────────────────── */
+.timer-wrap { padding: 52px 20px 20px; }
+.timer-wrap h1 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+.timer-wrap p  { font-size: 16px; color: var(--text2); margin-bottom: 28px; }
+
+.timer-hero {
+  background: var(--accent);
+  border-radius: 24px;
+  padding: 36px 20px;
+  text-align: center;
+  box-shadow: 0 10px 32px rgba(45,106,79,0.28);
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.timer-hero::before {
+  content:''; position:absolute; top:-30px; right:-30px;
+  width:140px; height:140px; border-radius:50%;
+  background:rgba(255,255,255,0.07);
+}
+
+.timer-display {
+  font-family: 'DM Mono', monospace;
+  font-size: 68px; font-weight: 500;
+  color: white; letter-spacing: -2px;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.timer-label { color: rgba(255,255,255,.7); font-size: 13px; margin-bottom: 24px; }
+
+.timer-controls { display: flex; gap: 10px; justify-content: center; }
+.timer-btn {
+  padding: 12px 28px; border-radius: 28px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px; font-weight: 600;
+  border: none; cursor: pointer; transition: all .2s;
+}
+.timer-btn-primary { background: white; color: var(--accent); }
+.timer-btn-secondary { background: rgba(255,255,255,.2); color: white; }
+.timer-btn:active { transform: scale(.96); }
+
+.timer-presets { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 20px; }
+.preset-btn {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 8px;
+  text-align: center; cursor: pointer;
+  transition: all .15s; font-family: 'DM Sans', sans-serif;
+}
+.preset-btn:active { transform: scale(.96); border-color: var(--accent); }
+.preset-num { font-size: 20px; font-weight: 700; color: var(--accent); }
+.preset-unit { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+.pausa-section {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+.pausa-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.pausa-sub { font-size: 14px; color: var(--text2); margin-bottom: 14px; }
+.pausa-display {
+  font-family: 'DM Mono', monospace;
+  font-size: 36px; font-weight: 500;
+  color: var(--accent); text-align: center;
+  margin-bottom: 12px;
+}
+
+.pausa-btns { display: flex; gap: 10px; }
+.pausa-btn {
+  flex: 1; padding: 11px; border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;
+  border: none; cursor: pointer; transition: all .15s;
+}
+.pausa-btn-go { background: var(--accent); color: white; }
+.pausa-btn-reset { background: var(--surface2); color: var(--text2); border: 1.5px solid var(--border); }
+.pausa-btn:active { transform: scale(.97); }
+
+/* ── FLOATING TIMER ────────────────────────── */
+.float-timer {
+  position: fixed; bottom: 90px; right: 16px;
+  background: var(--accent); color: white;
+  padding: 10px 16px; border-radius: 24px;
+  font-family: 'DM Mono', monospace;
+  font-size: 16px; font-weight: 500;
+  box-shadow: 0 6px 20px rgba(45,106,79,0.40);
+  display: none; z-index: 200;
+  animation: floatPulse 2s infinite;
+}
+.float-timer.active { display: block; }
+
+@keyframes floatPulse {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+/* ── TOAST ─────────────────────────────────── */
+.toast {
+  position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--text); color: white;
+  padding: 11px 22px; border-radius: 24px;
+  font-size: 14px; font-weight: 500;
+  opacity: 0; transition: all .3s; z-index: 300;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── ALERT OVERLAY ──────────────────────────── */
+.alert-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.75);
+  display: none; align-items: center; justify-content: center;
+  z-index: 500; padding: 24px;
+}
+.alert-overlay.active { display: flex; animation: fadeUp .3s; }
+.alert-box {
+  background: white; border-radius: 24px;
+  padding: 32px 24px; text-align: center;
+  width: 100%; max-width: 320px;
+  animation: bounceIn .4s;
+}
+@keyframes bounceIn {
+  0%   { transform: scale(.5); }
+  70%  { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+.alert-emoji { font-size: 56px; margin-bottom: 12px; display: block; }
+.alert-title { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+.alert-sub { font-size: 14px; color: var(--text2); margin-bottom: 22px; }
+.alert-close {
+  background: var(--accent); color: white;
+  border: none; border-radius: var(--radius); padding: 14px 40px;
+  font-size: 15px; font-weight: 600;
+  font-family: 'DM Sans', sans-serif; cursor: pointer;
+}
+
+/* ── BACK BTN ─────────────────────────────── */
+.back-btn {
+  position: absolute; top: 52px; left: 20px;
+  display: none;
+}
+.back-btn.visible { display: block; }
+
+/* ── DARK MODE TOGGLE ────────────────────── */
+.theme-toggle {
+  position: fixed; top: 16px; right: 16px;
+  width: 42px; height: 42px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  z-index: 400;
+  transition: all .25s;
+  display: none;
+}
+.theme-toggle.visible { display: flex; }
+.theme-toggle:active { transform: scale(.90); }
+
+/* smooth color transitions everywhere */
+*, *::before, *::after {
+  transition: background-color .25s ease, border-color .25s ease, color .15s ease, box-shadow .25s ease;
+}
+/* but NOT layout/transform transitions */
+.screen, .profile-card, .freq-btn, .today-card, .ex-card,
+.nav-item, .tab-pill, .day-bubble, .preset-btn, .pausa-btn,
+.timer-btn, .btn-start, .complete-day-btn, .skip-day-btn {
+  transition: background-color .25s ease, border-color .25s ease,
+              color .15s ease, box-shadow .25s ease,
+              transform .15s ease;
+}
+
+/* dark: alert box */
+[data-theme="dark"] .alert-box { background: var(--surface); }
+[data-theme="dark"] .alert-title { color: var(--text); }
+[data-theme="dark"] .alert-sub { color: var(--text2); }
+[data-theme="dark"] .alert-close { background: var(--accent); }
+
+/* dark: dash header keep accent bg */
+[data-theme="dark"] .dash-header { background: #1B3D2A; }
+
+/* dark: timer hero */
+[data-theme="dark"] .timer-hero { background: #1B3D2A; }
+
+/* dark: onboarding bg */
+[data-theme="dark"] #onboarding { background: var(--bg); }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ═══════════════════════════════════════ ONBOARDING -->
+<div id="onboarding" class="screen active">
+  <div class="logo-mark">
+    <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 4C18 4 10 9 10 18C10 24 13.5 28.5 18 30C22.5 28.5 26 24 26 18C26 9 18 4 18 4Z" fill="rgba(255,255,255,0.3)" stroke="white" stroke-width="1.5"/>
+      <path d="M18 10C18 10 14 13.5 14 18C14 21.5 15.8 24 18 25C20.2 24 22 21.5 22 18C22 13.5 18 10 18 10Z" fill="white"/>
+      <path d="M18 10V25" stroke="rgba(255,255,255,0.5)" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <h1 class="onboard-title">SpineWO <span style="font-size:18px;font-weight:400;opacity:.6">v.1</span></h1>
+  <p class="onboard-sub">Ejercicio seguro y adaptado a tu condición. Pausas activas, rutinas de rehabilitación y seguimiento semanal.</p>
+
+  <p class="profile-label">Tu perfil</p>
+  <div class="profile-grid">
+    <div class="profile-card p-general" onclick="selectProfile(this,'general')" data-p="general">
+      <div class="profile-icon">🟢</div>
+      <div class="profile-info">
+        <h4>General / Preventivo</h4>
+        <p>Sin diagnóstico específico · movilidad y postura</p>
+      </div>
+    </div>
+    <div class="profile-card p-lumbar" onclick="selectProfile(this,'lumbar')" data-p="lumbar">
+      <div class="profile-icon">🔴</div>
+      <div class="profile-info">
+        <h4>Estenosis Lumbar</h4>
+        <p>Dolor en piernas, claudicación · flexión preferida</p>
+      </div>
+    </div>
+    <div class="profile-card p-cervical" onclick="selectProfile(this,'cervical')" data-p="cervical">
+      <div class="profile-icon">🔵</div>
+      <div class="profile-info">
+        <h4>Estenosis Cervical</h4>
+        <p>Dolor irradiado al brazo · sin cargas &gt;5 kg</p>
+      </div>
+    </div>
+    <div class="profile-card p-combined" onclick="selectProfile(this,'combined')" data-p="combined">
+      <div class="profile-icon">🟡</div>
+      <div class="profile-info">
+        <h4>Combinada (Cervical + Lumbar)</h4>
+        <p>Protocolo restrictivo completo</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="freq-label">Frecuencia semanal</p>
+  <div class="freq-grid">
+    <div class="freq-btn" onclick="selectFreq(this,5)">
+      <div class="freq-num">5</div>
+      <div class="freq-sub">días/sem</div>
+    </div>
+    <div class="freq-btn" onclick="selectFreq(this,7)">
+      <div class="freq-num">7</div>
+      <div class="freq-sub">todos</div>
+    </div>
+    <div class="freq-btn" onclick="selectFreq(this,3)">
+      <div class="freq-num">3</div>
+      <div class="freq-sub">días/sem</div>
+    </div>
+  </div>
+
+  <button class="btn-start" onclick="startApp()">Comenzar programa →</button>
+</div>
+
+<!-- ═══════════════════════════════════════ DASHBOARD -->
+<div id="dashboard" class="screen page-wrap">
+  <div class="dash-header">
+    <div class="progress-ring-wrap">
+      <svg class="ring-svg" width="60" height="60" viewBox="0 0 60 60">
+        <circle class="ring-bg" cx="30" cy="30" r="26"/>
+        <circle class="ring-fill" id="ringFill" cx="30" cy="30" r="26"
+          stroke-dasharray="163.4" stroke-dashoffset="163.4"/>
+        <text class="ring-text" id="ringPct" x="30" y="35" text-anchor="middle">0%</text>
+      </svg>
+      <span class="ring-label">semana</span>
+    </div>
+    <p class="dash-greeting" id="dashGreeting">Buenos días</p>
+    <h1 class="dash-title" id="dashTitle">Día 1</h1>
+    <div class="dash-profile-tag" id="dashProfileTag">⬜ &nbsp;Perfil</div>
+  </div>
+
+  <div class="card-section">
+    <div class="week-strip">
+      <div class="week-strip-title">Progreso semanal</div>
+      <div class="days-row" id="daysRow"></div>
+    </div>
+  </div>
+
+  <div class="card-section">
+    <div class="section-heading">Rutina de hoy</div>
+    <div class="today-card" onclick="goToExercises()">
+      <div class="today-card-icon" id="todayIcon">💪</div>
+      <div class="today-card-body">
+        <h3 id="todayRoutineName">Cargando…</h3>
+        <p id="todayRoutineSub">Ver todos los ejercicios</p>
+      </div>
+      <div class="today-card-arrow">›</div>
+    </div>
+  </div>
+
+  <div class="card-section">
+    <div class="section-heading">Estadísticas</div>
+    <div class="stats-row">
+      <div class="stat-card accent">
+        <div class="stat-value" id="statDone">0</div>
+        <div class="stat-label">Días completados</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statStreak">0🔥</div>
+        <div class="stat-label">Racha actual</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-section" style="display:flex;gap:10px;padding-top:16px;">
+    <button class="skip-day-btn" onclick="skipDay()" style="flex:1">Saltar día</button>
+    <button class="complete-day-btn" onclick="completeDay()" style="flex:2">✓ Completar día</button>
+  </div>
+  <div class="card-section" style="padding-top:8px;padding-bottom:4px;">
+    <button onclick="askResetWeek()" style="width:100%;padding:12px;background:none;border:1.5px solid var(--border);border-radius:var(--radius);font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text3);cursor:pointer;">
+      🔄 Reiniciar / nueva semana
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ EXERCISES -->
+<div id="exercises" class="screen page-wrap">
+  <div class="exlist-header">
+    <button onclick="showScreen('dashboard')" style="background:none;border:none;cursor:pointer;font-size:22px;color:var(--text2);margin-bottom:8px;">← </button>
+    <h1>Rutina de Hoy</h1>
+    <p id="exlistSub">Sigue el orden sugerido</p>
+  </div>
+
+  <div class="tabs-scroll" id="categoryTabs"></div>
+  <div id="exerciseList" class="exercise-list"></div>
+</div>
+
+<!-- ═══════════════════════════════════════ TIMER -->
+<div id="timerScreen" class="screen page-wrap">
+  <div class="timer-wrap">
+    <h1>Cronómetro</h1>
+    <p>Inicia desde cualquier ejercicio o selecciona un tiempo</p>
+
+    <div class="timer-hero">
+      <div class="timer-display" id="mainTimerDisplay">00:00</div>
+      <div class="timer-label" id="mainTimerLabel">Selecciona un tiempo</div>
+      <div class="timer-controls">
+        <button class="timer-btn timer-btn-primary" id="mainTimerBtn" onclick="toggleMainTimer()">▶ Iniciar</button>
+        <button class="timer-btn timer-btn-secondary" onclick="resetMainTimer()">↺ Reset</button>
+      </div>
+    </div>
+
+    <p class="section-heading" style="padding:0 0 10px">Tiempos rápidos</p>
+    <div class="timer-presets">
+      <div class="preset-btn" onclick="setMainTimer(0.5)"><div class="preset-num">30</div><div class="preset-unit">seg</div></div>
+      <div class="preset-btn" onclick="setMainTimer(1)"><div class="preset-num">1</div><div class="preset-unit">min</div></div>
+      <div class="preset-btn" onclick="setMainTimer(2)"><div class="preset-num">2</div><div class="preset-unit">min</div></div>
+      <div class="preset-btn" onclick="setMainTimer(3)"><div class="preset-num">3</div><div class="preset-unit">min</div></div>
+      <div class="preset-btn" onclick="setMainTimer(5)"><div class="preset-num">5</div><div class="preset-unit">min</div></div>
+      <div class="preset-btn" onclick="setMainTimer(10)"><div class="preset-num">10</div><div class="preset-unit">min</div></div>
+    </div>
+
+    <div class="pausa-section">
+      <div class="pausa-title">⏰ Temporizador de Pausa</div>
+      <div class="pausa-sub">Recuerda levantarte cada 45 minutos</div>
+      <div class="pausa-display" id="pausaDisplay">45:00</div>
+      <div class="pausa-btns">
+        <button class="pausa-btn pausa-btn-go" onclick="togglePausa()">▶ Iniciar</button>
+        <button class="pausa-btn pausa-btn-reset" onclick="resetPausa()">↺ Reiniciar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ PROFILE -->
+<div id="profileScreen" class="screen page-wrap">
+  <div style="padding:52px 20px 20px">
+    <h1 style="font-size:24px;font-weight:700;margin-bottom:6px;">Mi perfil</h1>
+    <p style="font-size:14px;color:var(--text2);margin-bottom:24px;">Cambia tu configuración en cualquier momento</p>
+
+    <p class="section-heading">Perfil activo</p>
+    <div id="profileDisplay" style="background:var(--surface);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:20px;">
+    </div>
+
+    <p class="section-heading">Precauciones de seguridad</p>
+    <div id="safetyPanel" style="margin-bottom:20px;display:flex;flex-direction:column;gap:10px;">
+    </div>
+
+    <button onclick="askResetWeek()" style="width:100%;padding:14px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);font-family:'DM Sans',sans-serif;font-size:15px;color:var(--accent);cursor:pointer;margin-bottom:10px;">
+      🔄 Reiniciar semana
+    </button>
+    <button onclick="resetApp()" style="width:100%;padding:14px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text2);cursor:pointer;">
+      Cambiar perfil / Reiniciar programa
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ NAV BAR -->
+<div class="nav-bar" id="navBar">
+  <div class="nav-item active" onclick="navTo('dashboard',this)">
+    <div class="nav-icon">🏠</div>
+    <div class="nav-label">Inicio</div>
+    <div class="nav-dot"></div>
+  </div>
+  <div class="nav-item" onclick="navTo('exercises',this)">
+    <div class="nav-icon">💪</div>
+    <div class="nav-label">Rutina</div>
+    <div class="nav-dot"></div>
+  </div>
+  <div class="nav-item" onclick="navTo('timerScreen',this)">
+    <div class="nav-icon">⏱️</div>
+    <div class="nav-label">Timer</div>
+    <div class="nav-dot"></div>
+  </div>
+  <div class="nav-item" onclick="navTo('profileScreen',this)">
+    <div class="nav-icon">👤</div>
+    <div class="nav-label">Perfil</div>
+    <div class="nav-dot"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ THEME TOGGLE -->
+<button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Modo diurno/nocturno">🌙</button>
+
+
+<!-- ═══════════════════════════════════════ RESET WEEK DIALOG -->
+<div class="alert-overlay" id="resetWeekDialog">
+  <div class="alert-box" style="max-width:340px">
+    <span class="alert-emoji" id="rwEmoji">📅</span>
+    <div class="alert-title" id="rwTitle">Nueva semana</div>
+    <div class="alert-sub" id="rwSub" style="margin-bottom:18px"></div>
+    <div id="rwOptions" style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px"></div>
+    <button class="alert-close" style="background:var(--surface);color:var(--text2);border:1.5px solid var(--border);font-size:14px;padding:11px 24px" onclick="closeResetDialog()">Cancelar</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ OVERLAYS -->
+<div class="float-timer" id="floatTimer">⏱ 00:00</div>
+<div class="toast" id="toast"></div>
+<div class="alert-overlay" id="alertOverlay">
+  <div class="alert-box">
+    <span class="alert-emoji" id="alertEmoji">⏰</span>
+    <div class="alert-title" id="alertTitle">¡Tiempo!</div>
+    <div class="alert-sub" id="alertSub">Descansa o continúa</div>
+    <button class="alert-close" onclick="closeAlert()">Entendido</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ SCRIPT -->
+<script>
+// ── STATE ──────────────────────────────────
+let state = {
+  profile: null,
+  freq: 5,
+  currentDay: 1,
+  completedDays: [],
+  skippedDays: [],
+  currentCategory: 0
+};
+
+const STORAGE_KEY = 'spinewo_v1';
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function loadState() {
+  const s = localStorage.getItem(STORAGE_KEY);
+  if (s) {
+    try { state = JSON.parse(s); return true; } catch(e){}
+  }
+  return false;
+}
+
+// ── PROFILE DATA ────────────────────────────
+const profiles = {
+  general: {
+    label: '🟢 General / Preventivo',
+    color: 'var(--accent)',
+    restrictions: [],
+    warning: null,
+    emoji: '🟢'
+  },
+  lumbar: {
+    label: '🔴 Estenosis Lumbar',
+    color: 'var(--warn)',
+    restrictions: ['Evitar hiperextensión lumbar','No cargas axiales pesadas','Preferir posición en flexión'],
+    warning: 'Protocolo adaptado para estenosis lumbar. Detente ante hormigueo o dolor irradiado a pierna.',
+    emoji: '🔴'
+  },
+  cervical: {
+    label: '🔵 Estenosis Cervical',
+    color: 'var(--info)',
+    restrictions: ['Sin cargas superiores a 5 kg','Cuello en posición neutra siempre','Sin hiperextensión cervical','Sin rotaciones forzadas del cuello'],
+    warning: 'Protocolo adaptado para estenosis cervical. Detente ante hormigueo, mareo o dolor en brazo.',
+    emoji: '🔵'
+  },
+  combined: {
+    label: '🟡 Estenosis Combinada',
+    color: 'var(--gold)',
+    restrictions: ['Protocolo más restrictivo','Sin cargas >5 kg','Cuello y lumbar en posición neutra','Movimientos lentos y controlados'],
+    warning: 'Protocolo combinado cervical + lumbar. Sé especialmente cauteloso. Ante cualquier síntoma nuevo: para y consulta.',
+    emoji: '🟡'
+  }
+};
+
+// ── SVG ILLUSTRATIONS ───────────────────────
+const svgs = {
+  walk: `<svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" width="220" height="120">
+    <circle cx="40" cy="20" r="10" fill="#2D6A4F"/>
+    <line x1="40" y1="30" x2="40" y2="65" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <line x1="40" y1="45" x2="28" y2="60" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <line x1="40" y1="45" x2="52" y2="58" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <line x1="40" y1="65" x2="30" y2="90" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <line x1="40" y1="65" x2="52" y2="90" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <text x="65" y="50" font-family="DM Sans,sans-serif" font-size="13" fill="#6B6560">20–30 pasos</text>
+    <text x="65" y="68" font-family="DM Sans,sans-serif" font-size="13" fill="#6B6560">Reactiva circulación</text>
+    <text x="65" y="86" font-family="DM Sans,sans-serif" font-size="11" fill="#9E9890">Ritmo cómodo</text>
+    <path d="M10 110 H210" stroke="#E4E0D8" stroke-width="2" stroke-dasharray="6,4"/>
+    <text x="110" y="108" font-family="DM Sans,sans-serif" font-size="10" fill="#C9A84C" text-anchor="middle">→ ida y vuelta</text>
+  </svg>`,
+
+  ankle: `<svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" width="220" height="120">
+    <ellipse cx="70" cy="60" rx="28" ry="28" fill="none" stroke="#E4E0D8" stroke-width="2" stroke-dasharray="5,3"/>
+    <path d="M70 32 A28 28 0 0 1 98 60" stroke="#2D6A4F" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <polygon points="98,56 98,64 106,60" fill="#2D6A4F"/>
+    <ellipse cx="70" cy="90" rx="16" ry="8" fill="#D8F3DC"/>
+    <text x="70" y="94" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="11" fill="#2D6A4F">pie</text>
+    <text x="120" y="45" font-family="DM Sans,sans-serif" font-size="13" fill="#6B6560">10× c/lado</text>
+    <text x="120" y="63" font-family="DM Sans,sans-serif" font-size="12" fill="#6B6560">Horario y antihorario</text>
+    <text x="120" y="81" font-family="DM Sans,sans-serif" font-size="11" fill="#9E9890">Lubrica articulación</text>
+  </svg>`,
+
+  legsWall: `<svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" width="220" height="120">
+    <rect x="0" y="0" width="8" height="120" fill="#E4E0D8" rx="2"/>
+    <rect x="8" y="0" width="3" height="120" fill="#D0CCc4"/>
+    <!-- body -->
+    <line x1="50" y1="100" x2="50" y2="60" stroke="#2D6A4F" stroke-width="4" stroke-linecap="round"/>
+    <!-- legs up -->
+    <line x1="50" y1="60" x2="11" y2="20" stroke="#2D6A4F" stroke-width="4" stroke-linecap="round"/>
+    <line x1="50" y1="60" x2="11" y2="5"  stroke="#457B9D" stroke-width="4" stroke-linecap="round"/>
+    <!-- feet -->
+    <circle cx="11" cy="20" r="5" fill="#2D6A4F"/>
+    <circle cx="11" cy="5"  r="5" fill="#457B9D"/>
+    <!-- head -->
+    <circle cx="50" cy="108" r="9" fill="#2D6A4F"/>
+    <text x="70" y="30" font-family="DM Sans,sans-serif" font-size="13" fill="#6B6560">Piernas contra</text>
+    <text x="70" y="48" font-family="DM Sans,sans-serif" font-size="13" fill="#6B6560">la pared 90°</text>
+    <text x="70" y="68" font-family="DM Sans,sans-serif" font-size="12" fill="#9E9890">5 minutos</text>
+    <text x="70" y="86" font-family="DM Sans,sans-serif" font-size="11" fill="#C9A84C">↑ retorno venoso</text>
+  </svg>`,
+
+  quadStretch: `<svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" width="220" height="120">
+    <!-- standing figure stretching quad -->
+    <circle cx="60" cy="18" r="10" fill="#2D6A4F"/>
+    <line x1="60" y1="28" x2="60" y2="62" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <!-- right arm holds foot -->
+    <line x1="60" y1="42" x2="78" y2="58" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <!-- left leg straight -->
+    <line x1="60" y1="62" x2="50" y2="100" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <!-- right leg bent -->
+    <path d="M60 62 Q72 80 68 100" stroke="#457B9D" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- foot held -->
+    <circle cx="78" cy="62" r="5" fill="#457B9D"/>
+    <!-- wall line -->
+    <line x1="30" y1="20" x2="30" y2="100" stroke="#E4E0D8" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <text x="28" y="15" font-family="DM Sans,sans-serif" font-size="10" fill="#9E9890">pared</text>
+    <text x="105" y="45" font-family="DM Sans,sans-serif" font-size="13" fill="#6B6560">Cuádriceps</text>
+    <text x="105" y="63" font-family="DM Sans,sans-serif" font-size="12" fill="#6B6560">20 seg c/pierna</text>
+    <text x="105" y="81" font-family="DM Sans,sans-serif" font-size="11" fill="#C9A84C">Talón → glúteo</text>
+  </svg>`,
+
+  shoulderPress: `<svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" width="220" height="120">
+    <!-- chair -->
+    <rect x="30" y="75" width="40" height="5" fill="#D0CCC4" rx="2"/>
+    <line x1="35" y1="80" x2="35" y2="100" stroke="#D0CCC4" stroke-width="3"/>
+    <line x1="65" y1="80" x2="65" y2="100" stroke="#D0CCC4" stroke-width="3"/>
+    <rect x="28" y="50" width="5" height="28" fill="#D0CCC4" rx="2"/>
+    <!-- figure seated -->
+    <circle cx="50" cy="32" r="10" fill="#2D6A4F"/>
+    <line x1="50" y1="42" x2="50" y2="75" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <!-- arms up with weights -->
+    <line x1="50" y1="52" x2="25" y2="30" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <line x1="50" y1="52" x2="75" y2="30" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <!-- weights -->
+    <rect x="19" y="24" width="12" height="6" fill="#457B9D" rx="2"/>
+    <rect x="69" y="24" width="12" height="6" fill="#457B9D" rx="2"/>
+    <!-- arrows -->
+    <path d="M25 30 L22 18" stroke="#C9A84C" stroke-width="1.5" fill="none" marker-end="url(#arrowG)"/>
+    <path d="M75 30 L78 18" stroke="#C9A84C" stroke-width="1.5" fill="none" marker-end="url(#arrowG)"/>
+    <defs><marker id="arrowG" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#C9A84C"/></marker></defs>
+    <text x="100" y="40" font-family="DM Sans,sans-serif" font-size="13" fill="#6B6560">Press hombros</text>
+    <text x="100" y="58" font-family="DM Sans,sans-serif" font-size="12" fill="#6B6560">3×12 reps</text>
+    <text x="100" y="76" font-family="DM Sans,sans-serif" font-size="11" fill="#C0392B">⚠ Cuello neutro</text>
+  </svg>`,
+
+  lateralRaise: `<svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" width="220" height="120">
+    <!-- figure -->
+    <circle cx="70" cy="20" r="10" fill="#2D6A4F"/>
+    <line x1="70" y1="30" x2="70" y2="75" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <!-- arms out -->
+    <line x1="70" y1="45" x2="30" y2="55" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <line x1="70" y1="45" x2="110" y2="55" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <!-- weights -->
+    <rect x="22" y="52" width="10" height="6" fill="#457B9D" rx="2"/>
+    <rect x="108" y="52" width="10" height="6" fill="#457B9D" rx="2"/>
+    <!-- legs -->
+    <line x1="70" y1="75" x2="58" y2="108" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <line x1="70" y1="75" x2="82" y2="108" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <!-- height marker -->
+    <line x1="30" y1="45" x2="110" y2="45" stroke="#E4E0D8" stroke-width="1" stroke-dasharray="4,3"/>
+    <text x="70" y="42" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="10" fill="#C0392B">máx. hombros</text>
+    <text x="135" y="45" font-family="DM Sans,sans-serif" font-size="13" fill="#6B6560">Elevación</text>
+    <text x="135" y="63" font-family="DM Sans,sans-serif" font-size="12" fill="#6B6560">lateral 3×10</text>
+  </svg>`,
+
+  bicepCurl: `<svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" width="220" height="120">
+    <!-- two positions -->
+    <!-- left: arm down -->
+    <circle cx="40" cy="18" r="9" fill="#2D6A4F"/>
+    <line x1="40" y1="27" x2="40" y2="68" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <line x1="40" y1="42" x2="28" y2="56" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <!-- arm down right -->
+    <line x1="40" y1="42" x2="55" y2="68" stroke="#9E9890" stroke-width="3" stroke-linecap="round"/>
+    <rect x="50" y="65" width="9" height="5" fill="#9E9890" rx="1"/>
+    <line x1="40" y1="68" x2="30" y2="100" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <line x1="40" y1="68" x2="52" y2="100" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <!-- right: arm curled -->
+    <circle cx="120" cy="18" r="9" fill="#457B9D"/>
+    <line x1="120" y1="27" x2="120" y2="68" stroke="#457B9D" stroke-width="3" stroke-linecap="round"/>
+    <line x1="120" y1="42" x2="100" y2="56" stroke="#457B9D" stroke-width="3" stroke-linecap="round"/>
+    <!-- arm curled -->
+    <path d="M120 42 Q110 35 105 22" stroke="#2D6A4F" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <rect x="100" y="17" width="9" height="5" fill="#2D6A4F" rx="1"/>
+    <line x1="120" y1="68" x2="110" y2="100" stroke="#457B9D" stroke-width="3" stroke-linecap="round"/>
+    <line x1="120" y1="68" x2="132" y2="100" stroke="#457B9D" stroke-width="3" stroke-linecap="round"/>
+    <text x="80" y="10" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="11" fill="#9E9890">inicio</text>
+    <text x="120" y="10" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="11" fill="#2D6A4F">arriba</text>
+    <text x="155" y="50" font-family="DM Sans,sans-serif" font-size="13" fill="#6B6560">Curl bíceps</text>
+    <text x="155" y="68" font-family="DM Sans,sans-serif" font-size="12" fill="#6B6560">3×10 c/brazo</text>
+    <text x="155" y="86" font-family="DM Sans,sans-serif" font-size="11" fill="#C9A84C">Codos pegados</text>
+  </svg>`,
+
+  row: `<svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" width="220" height="120">
+    <!-- table -->
+    <rect x="15" y="48" width="50" height="5" fill="#D0CCC4" rx="2"/>
+    <line x1="20" y1="53" x2="20" y2="75" stroke="#D0CCC4" stroke-width="3"/>
+    <line x1="60" y1="53" x2="60" y2="75" stroke="#D0CCC4" stroke-width="3"/>
+    <!-- figure bent over -->
+    <circle cx="55" cy="25" r="9" fill="#2D6A4F"/>
+    <!-- torso horizontal -->
+    <line x1="55" y1="34" x2="22" y2="48" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <!-- support arm on table -->
+    <line x1="22" y1="48" x2="22" y2="48" stroke="#2D6A4F" stroke-width="3"/>
+    <!-- pulling arm -->
+    <line x1="40" y1="41" x2="46" y2="62" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <rect x="42" y="60" width="9" height="5" fill="#457B9D" rx="1"/>
+    <!-- arrow showing motion -->
+    <path d="M46 62 L40 44" stroke="#C9A84C" stroke-width="2" fill="none" stroke-dasharray="3,2"/>
+    <!-- legs -->
+    <line x1="22" y1="48" x2="18" y2="80" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <line x1="22" y1="48" x2="30" y2="80" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <text x="90" y="32" font-family="DM Sans,sans-serif" font-size="13" fill="#6B6560">Remo un brazo</text>
+    <text x="90" y="50" font-family="DM Sans,sans-serif" font-size="12" fill="#6B6560">Apoyo en mesa</text>
+    <text x="90" y="68" font-family="DM Sans,sans-serif" font-size="12" fill="#6B6560">3×10 c/lado</text>
+    <text x="90" y="86" font-family="DM Sans,sans-serif" font-size="11" fill="#C9A84C">Espalda plana</text>
+  </svg>`,
+
+  gluteBridge: `<svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" width="220" height="120">
+    <!-- floor line -->
+    <line x1="5" y1="108" x2="215" y2="108" stroke="#D0CCC4" stroke-width="2"/>
+    <!-- figure lying, hips up -->
+    <circle cx="60" cy="80" r="9" fill="#2D6A4F"/>
+    <!-- torso up -->
+    <line x1="60" y1="89" x2="100" y2="80" stroke="#2D6A4F" stroke-width="4" stroke-linecap="round"/>
+    <!-- hips at top -->
+    <circle cx="105" cy="78" r="7" fill="#457B9D"/>
+    <!-- legs to floor -->
+    <line x1="100" y1="80" x2="110" y2="108" stroke="#2D6A4F" stroke-width="4" stroke-linecap="round"/>
+    <line x1="110" y1="108" x2="130" y2="108" stroke="#2D6A4F" stroke-width="4" stroke-linecap="round"/>
+    <!-- arms on floor -->
+    <line x1="60" y1="89" x2="40" y2="108" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <line x1="60" y1="89" x2="80" y2="108" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <!-- arrow up -->
+    <path d="M105 78 L105 58" stroke="#C9A84C" stroke-width="2" fill="none" marker-end="url(#arrowY)"/>
+    <defs><marker id="arrowY" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#C9A84C"/></marker></defs>
+    <text x="145" y="55" font-family="DM Sans,sans-serif" font-size="13" fill="#6B6560">Puente glúteos</text>
+    <text x="145" y="73" font-family="DM Sans,sans-serif" font-size="12" fill="#6B6560">3×15 reps</text>
+    <text x="145" y="91" font-family="DM Sans,sans-serif" font-size="11" fill="#C9A84C">Elevar cadera</text>
+  </svg>`,
+
+  treadmill: `<svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" width="220" height="120">
+    <!-- treadmill base -->
+    <rect x="20" y="82" width="130" height="8" rx="4" fill="#D0CCC4"/>
+    <rect x="30" y="90" width="110" height="4" rx="2" fill="#E4E0D8"/>
+    <line x1="20" y1="90" x2="10" y2="108" stroke="#D0CCC4" stroke-width="3"/>
+    <line x1="150" y1="90" x2="160" y2="108" stroke="#D0CCC4" stroke-width="3"/>
+    <!-- handles -->
+    <line x1="35" y1="82" x2="35" y2="40" stroke="#D0CCC4" stroke-width="3"/>
+    <line x1="135" y1="82" x2="135" y2="40" stroke="#D0CCC4" stroke-width="3"/>
+    <line x1="35" y1="40" x2="135" y2="40" stroke="#D0CCC4" stroke-width="3"/>
+    <!-- screen -->
+    <rect x="70" y="28" width="30" height="18" rx="4" fill="#2D6A4F"/>
+    <text x="85" y="40" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="white">20min</text>
+    <!-- walking figure on treadmill -->
+    <circle cx="85" cy="54" r="8" fill="#457B9D"/>
+    <line x1="85" y1="62" x2="85" y2="82" stroke="#457B9D" stroke-width="3" stroke-linecap="round"/>
+    <line x1="85" y1="68" x2="75" y2="78" stroke="#457B9D" stroke-width="2" stroke-linecap="round"/>
+    <line x1="85" y1="68" x2="95" y2="74" stroke="#457B9D" stroke-width="2" stroke-linecap="round"/>
+    <line x1="85" y1="82" x2="78" y2="96" stroke="#457B9D" stroke-width="3" stroke-linecap="round"/>
+    <line x1="85" y1="82" x2="94" y2="94" stroke="#457B9D" stroke-width="3" stroke-linecap="round"/>
+    <text x="160" y="55" font-family="DM Sans,sans-serif" font-size="13" fill="#6B6560">Caminadora</text>
+    <text x="160" y="73" font-family="DM Sans,sans-serif" font-size="12" fill="#6B6560">20–30 min</text>
+    <text x="160" y="91" font-family="DM Sans,sans-serif" font-size="11" fill="#9E9890">Vel. moderada</text>
+  </svg>`,
+
+  neckNeutral: `<svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" width="220" height="120">
+    <!-- three neck positions -->
+    <!-- WRONG: hyperextension -->
+    <circle cx="35" cy="55" r="12" fill="#FADBD8"/>
+    <line x1="35" y1="67" x2="35" y2="100" stroke="#C0392B" stroke-width="3" stroke-linecap="round"/>
+    <!-- neck angled back -->
+    <line x1="35" y1="55" x2="42" y2="40" stroke="#C0392B" stroke-width="2"/>
+    <circle cx="42" cy="35" r="8" fill="#FADBD8" stroke="#C0392B" stroke-width="1.5"/>
+    <text x="35" y="115" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="10" fill="#C0392B">❌ evitar</text>
+    <!-- CORRECT: neutral -->
+    <circle cx="110" cy="55" r="12" fill="#D8F3DC"/>
+    <line x1="110" y1="67" x2="110" y2="100" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <!-- neck straight -->
+    <line x1="110" y1="55" x2="110" y2="40" stroke="#2D6A4F" stroke-width="2"/>
+    <circle cx="110" cy="32" r="9" fill="#D8F3DC" stroke="#2D6A4F" stroke-width="1.5"/>
+    <text x="110" y="115" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="10" fill="#2D6A4F">✓ correcto</text>
+    <!-- WRONG: flexion -->
+    <circle cx="185" cy="55" r="12" fill="#FADBD8"/>
+    <line x1="185" y1="67" x2="185" y2="100" stroke="#C0392B" stroke-width="3" stroke-linecap="round"/>
+    <!-- neck angled forward -->
+    <line x1="185" y1="55" x2="178" y2="42" stroke="#C0392B" stroke-width="2"/>
+    <circle cx="175" cy="36" r="8" fill="#FADBD8" stroke="#C0392B" stroke-width="1.5"/>
+    <text x="185" y="115" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="10" fill="#C0392B">❌ evitar</text>
+    <!-- label -->
+    <text x="110" y="18" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="12" font-weight="600" fill="#1A1814">Posición del cuello</text>
+  </svg>`,
+
+  posture: `<svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" width="220" height="120">
+    <!-- chair/desk -->
+    <rect x="10" y="55" width="60" height="4" fill="#D0CCC4" rx="2"/>
+    <line x1="15" y1="59" x2="15" y2="95" stroke="#D0CCC4" stroke-width="2"/>
+    <line x1="65" y1="59" x2="65" y2="95" stroke="#D0CCC4" stroke-width="2"/>
+    <!-- figure -->
+    <circle cx="37" cy="20" r="9" fill="#2D6A4F"/>
+    <line x1="37" y1="29" x2="37" y2="55" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <!-- backrest -->
+    <rect x="8" y="22" width="5" height="32" fill="#D0CCC4" rx="2"/>
+    <!-- arms -->
+    <line x1="37" y1="38" x2="55" y2="45" stroke="#2D6A4F" stroke-width="2" stroke-linecap="round"/>
+    <line x1="37" y1="38" x2="20" y2="44" stroke="#2D6A4F" stroke-width="2" stroke-linecap="round"/>
+    <!-- legs -->
+    <line x1="37" y1="55" x2="25" y2="78" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <line x1="37" y1="55" x2="49" y2="78" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <!-- foot line -->
+    <line x1="5" y1="95" x2="80" y2="95" stroke="#E4E0D8" stroke-width="1.5"/>
+    <!-- angle markers -->
+    <path d="M25 78 A10 10 0 0 1 37 55" stroke="#C9A84C" stroke-width="1.5" fill="none" stroke-dasharray="3,2"/>
+    <text x="12" y="74" font-family="DM Sans,sans-serif" font-size="10" fill="#C9A84C">90°</text>
+    <text x="95" y="28" font-family="DM Sans,sans-serif" font-size="12" fill="#6B6560">Postura óptima</text>
+    <text x="95" y="46" font-family="DM Sans,sans-serif" font-size="11" fill="#2D6A4F">✓ Pies planos suelo</text>
+    <text x="95" y="62" font-family="DM Sans,sans-serif" font-size="11" fill="#2D6A4F">✓ Rodillas 90°</text>
+    <text x="95" y="78" font-family="DM Sans,sans-serif" font-size="11" fill="#2D6A4F">✓ Espalda recta</text>
+    <text x="95" y="94" font-family="DM Sans,sans-serif" font-size="11" fill="#C0392B">✗ No cruzar piernas</text>
+  </svg>`,
+
+  calf: `<svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" width="220" height="120">
+    <!-- floor -->
+    <line x1="5" y1="108" x2="215" y2="108" stroke="#D0CCC4" stroke-width="2"/>
+    <!-- figure -->
+    <circle cx="65" cy="20" r="10" fill="#2D6A4F"/>
+    <line x1="65" y1="30" x2="65" y2="72" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <!-- arms out for balance -->
+    <line x1="65" y1="46" x2="42" y2="54" stroke="#2D6A4F" stroke-width="2" stroke-linecap="round"/>
+    <line x1="65" y1="46" x2="88" y2="54" stroke="#2D6A4F" stroke-width="2" stroke-linecap="round"/>
+    <!-- legs raised on toes -->
+    <line x1="65" y1="72" x2="55" y2="98" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <line x1="65" y1="72" x2="75" y2="98" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+    <!-- toes up marker -->
+    <path d="M47 108 Q55 95 55 98" stroke="#457B9D" stroke-width="2" fill="none"/>
+    <path d="M83 108 Q75 95 75 98" stroke="#457B9D" stroke-width="2" fill="none"/>
+    <!-- arrow up -->
+    <path d="M65 72 L65 52" stroke="#C9A84C" stroke-width="2" fill="none" marker-end="url(#arrowY2)"/>
+    <defs><marker id="arrowY2" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#C9A84C"/></marker></defs>
+    <text x="110" y="38" font-family="DM Sans,sans-serif" font-size="13" fill="#6B6560">Elevación talones</text>
+    <text x="110" y="56" font-family="DM Sans,sans-serif" font-size="12" fill="#6B6560">3×20 reps</text>
+    <text x="110" y="74" font-family="DM Sans,sans-serif" font-size="11" fill="#9E9890">Bomba muscular</text>
+    <text x="110" y="92" font-family="DM Sans,sans-serif" font-size="11" fill="#C9A84C">↑ retorno venoso</text>
+  </svg>`
+};
+
+// ── EXERCISE DATABASE ────────────────────────
+const categories = [
+  {
+    id: 'pausas',
+    label: '⏰ Pausas',
+    icon: '⏰',
+    color: 'var(--info)',
+    bgColor: 'var(--info-light)',
+    borderClass: 'info-border',
+    description: 'Cada 45 min · 3-4 minutos',
+    emoji: '⏰',
+    exercises: [
+      {
+        name: 'Levantarse y Caminar',
+        dose: '30 seg · 20-30 pasos',
+        svg: 'walk',
+        timerMin: 0.5,
+        steps: ['Caminar 20-30 pasos alrededor de tu espacio de trabajo','Reactiva la circulación en las piernas','Aprovecha para tomar agua o ir al baño'],
+        tags: ['Circulación','Reduce rigidez'],
+        tip: 'Hazlo cada vez que suene tu alarma de 45 min. El movimiento es la mejor medicina para la estenosis.',
+        profiles: ['general','lumbar','cervical','combined']
+      },
+      {
+        name: 'Rotación de Tobillos',
+        dose: '10× c/lado · horario y antihorario',
+        svg: 'ankle',
+        timerMin: 1,
+        steps: ['De pie o sentado, levantar un pie del suelo','Rotar el tobillo en círculos amplios','10 veces en sentido horario, 10 veces antihorario','Cambiar de pie'],
+        tags: ['Circulación','Articulación'],
+        tip: 'Puedes hacerlo sentado si tienes dificultad de equilibrio.',
+        profiles: ['general','lumbar','cervical','combined']
+      },
+      {
+        name: 'Estiramiento Cuádriceps',
+        dose: '20 seg c/pierna',
+        svg: 'quadStretch',
+        timerMin: 0.7,
+        steps: ['De pie, apóyate en la pared con una mano','Dobla la rodilla y agarra el pie por detrás','Lleva el talón hacia el glúteo','Mantén rodillas juntas. No arquees la espalda'],
+        tags: ['Cuádriceps','Previene dolor'],
+        tip: 'Crítico después de tiempo sentado. Deshace el acortamiento del psoas.',
+        warn: 'Si tienes estenosis lumbar: evita hiperextensión de la espalda durante este ejercicio.',
+        profiles: ['general','lumbar','cervical','combined']
+      },
+      {
+        name: 'Postura Ergonómica',
+        dose: 'Verificar posición al sentarte',
+        svg: 'posture',
+        timerMin: null,
+        steps: ['Pies PLANOS en el suelo','Rodillas a 90° o ligeramente mayor','Peso centrado, no inclinado','Espalda recta con soporte lumbar','NUNCA cruzar las piernas'],
+        tags: ['Postura','Prevención'],
+        tip: 'El cruzar las piernas es uno de los principales factores de empeoramiento de la estenosis lumbar.',
+        profiles: ['general','lumbar','cervical','combined']
+      }
+    ]
+  },
+  {
+    id: 'postcasa',
+    label: '🏠 Post-Trabajo',
+    icon: '🏠',
+    color: 'var(--accent)',
+    bgColor: 'var(--accent-light)',
+    borderClass: '',
+    description: 'Al llegar a casa · 15 min',
+    emoji: '🏠',
+    exercises: [
+      {
+        name: 'Piernas Contra la Pared',
+        dose: '5 minutos continuo',
+        svg: 'legsWall',
+        timerMin: 5,
+        steps: ['Acuéstate boca arriba cerca de una pared','Apoya las piernas contra la pared a 90°','Glúteos pegados o cerca de la pared','Piernas completamente estiradas','Relaja brazos a los lados','Respira profundamente y relájate'],
+        tags: ['Retorno venoso','Reduce hinchazón','Alivia isquemia'],
+        tip: 'Puedes escuchar música o podcasts durante estos 5 minutos. Es uno de los ejercicios más importantes para el dolor de piernas por estenosis lumbar.',
+        profiles: ['general','lumbar','cervical','combined']
+      },
+      {
+        name: 'Elevación de Talones (Bomba Gemelar)',
+        dose: '3 series × 20 reps',
+        svg: 'calf',
+        timerMin: 3,
+        steps: ['De pie, con apoyo si es necesario','Sube en puntas de pie lentamente','Mantén 1-2 segundos arriba','Baja controlado','Sentirás el gemelo trabajar activamente'],
+        tags: ['Gemelos','Circulación venosa'],
+        tip: 'Actúa como una "bomba" que impulsa la sangre de regreso al corazón, reduciendo la inflamación de piernas.',
+        profiles: ['general','lumbar','cervical','combined']
+      },
+      {
+        name: 'Puente de Glúteos',
+        dose: '3 series × 15 reps',
+        svg: 'gluteBridge',
+        timerMin: 4,
+        steps: ['Acuéstate boca arriba, rodillas dobladas, pies en el suelo','Apoya brazos a los lados del cuerpo','Eleva la cadera hasta formar una línea recta hombros-caderas-rodillas','Aprieta glúteos en la parte alta','Mantén 2 segundos y baja controlado'],
+        tags: ['Glúteos','Core','Estabilidad lumbar'],
+        tip: 'Fundamental para la estenosis lumbar: fortalece los músculos que estabilizan la columna y reduce presión sobre las raíces nerviosas.',
+        warn: 'Si hay dolor durante el movimiento, reduce el rango de elevación.',
+        profiles: ['general','lumbar','combined']
+      }
+    ]
+  },
+  {
+    id: 'ejercicio',
+    label: '🏃 Ejercicio',
+    icon: '🏃',
+    color: 'var(--accent)',
+    bgColor: 'var(--accent-light)',
+    borderClass: '',
+    description: 'Cardio principal · 20-30 min',
+    emoji: '🏃',
+    exercises: [
+      {
+        name: 'Caminadora / Caminar',
+        dose: '20-30 min · velocidad moderada',
+        svg: 'treadmill',
+        timerMin: 25,
+        steps: ['Velocidad MODERADA (puedes conversar sin jadear)','Inclinación 0-2% (casi plano)','Hidratación: 250 ml cada 10 min','Ambiente temperado, no frío','Empieza con 20 min, aumenta 5 min/semana hasta 30-40'],
+        tags: ['Cardio','Circulación','Salud cardíaca'],
+        tip: 'La caminata es el ejercicio recomendado por guías NASS 2024 para estenosis espinal. Mejora la perfusión de las raíces nerviosas.',
+        warn: 'Si sientes claudicación (piernas que se "apagan"), detente, descansa en posición flexionada y retoma a menor ritmo.',
+        profiles: ['general','lumbar','cervical','combined']
+      }
+    ]
+  },
+  {
+    id: 'superior',
+    label: '💪 Parte Superior',
+    icon: '💪',
+    color: 'var(--info)',
+    bgColor: 'var(--info-light)',
+    borderClass: 'info-border',
+    description: 'Post-caminadora · 15-20 min',
+    emoji: '💪',
+    exercises: [
+      {
+        name: 'Posición del Cuello',
+        dose: 'Mantener durante TODOS los ejercicios',
+        svg: 'neckNeutral',
+        timerMin: null,
+        steps: ['Cuello SIEMPRE en posición neutra (mirando al frente)','NO mirar hacia arriba al levantar pesas','NO forzar rotaciones','Si sientes hormigueo, dolor o mareo → DETENTE inmediatamente'],
+        tags: ['Seguridad','Estenosis cervical'],
+        tip: null,
+        warn: 'Este punto de seguridad aplica durante TODOS los ejercicios de parte superior. Es tu recordatorio más importante.',
+        profiles: ['cervical','combined']
+      },
+      {
+        name: 'Press de Hombro Sentado',
+        dose: '3 series × 12 reps · peso ≤5 kg',
+        svg: 'shoulderPress',
+        timerMin: 3,
+        steps: ['Siéntate con espalda recta y apoyada','Mancuernas a altura de hombros, palmas al frente','Empuja hacia arriba sin lockear codos','Cuello NEUTRO (mirar al frente)','NO arquear la espalda baja','Descansa 30-45 seg entre series'],
+        tags: ['Deltoides','Postura','Funcional'],
+        tip: 'Siempre sentado con respaldo. Si sientes molestia en cuello, reduce el peso o descansa.',
+        warn: 'Para estenosis cervical: MÁXIMO 5 kg. Nunca mirar hacia arriba durante el movimiento.',
+        profiles: ['general','lumbar','cervical','combined']
+      },
+      {
+        name: 'Elevaciones Laterales',
+        dose: '3 series × 10 reps',
+        svg: 'lateralRaise',
+        timerMin: 2.5,
+        steps: ['De pie, pies al ancho de hombros','Mancuernas a los costados','Elevar hasta altura de hombros (NO más arriba)','Codos ligeramente flexionados','Bajar LENTO (3 segundos)','Cuello relajado durante todo el movimiento'],
+        tags: ['Deltoides laterales','Define hombros'],
+        tip: 'Aumenta repeticiones antes de aumentar peso. Calidad > Carga.',
+        profiles: ['general','lumbar','cervical','combined']
+      },
+      {
+        name: 'Curl de Bíceps Alternado',
+        dose: '3 series × 10 reps c/brazo',
+        svg: 'bicepCurl',
+        timerMin: 2.5,
+        steps: ['De pie, brazos extendidos a los costados','Codos PEGADOS al cuerpo (no se mueven)','Curlar un brazo a la vez hasta el hombro','NO balancear el cuerpo','Bajar controlado, exhalar al subir'],
+        tags: ['Bíceps','Fuerza funcional'],
+        tip: 'Alternar brazos para tener micro-descansos. El core activado evita el balanceo.',
+        profiles: ['general','lumbar','cervical','combined']
+      },
+      {
+        name: 'Remo con Apoyo',
+        dose: '3 series × 10 reps c/lado',
+        svg: 'row',
+        timerMin: 3,
+        steps: ['Apoya una mano y rodilla en una silla o mesa','Espalda PLANA (no curva)','La mancuerna cuelga del brazo libre','Lleva el codo ATRÁS y ARRIBA (no solo arriba)','Aprieta el omóplato en la parte alta','Cuello NEUTRO, no girar'],
+        tags: ['Espalda media','Omóplatos','Postura'],
+        tip: 'Piensa en "llevar el codo al bolsillo trasero". Fortalece los músculos que mantienen la postura correcta.',
+        profiles: ['general','lumbar','cervical','combined']
+      }
+    ]
+  }
+];
+
+// ── ONBOARDING ──────────────────────────────
+let selectedProfile = null;
+let selectedFreq = 5;
+
+function selectProfile(el, p) {
+  document.querySelectorAll('.profile-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedProfile = p;
+}
+
+function selectFreq(el, f) {
+  document.querySelectorAll('.freq-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedFreq = f;
+}
+
+function startApp() {
+  if (!selectedProfile) { showToast('Selecciona un perfil primero'); return; }
+  state.profile = selectedProfile;
+  state.freq = selectedFreq;
+  state.currentDay = 1;
+  state.completedDays = [];
+  state.skippedDays = [];
+  saveState();
+  initMainApp();
+}
+
+// ── INIT MAIN APP ───────────────────────────
+function initMainApp() {
+  showScreen('dashboard');
+  document.getElementById('navBar').classList.add('visible');
+  document.getElementById('themeToggle').classList.add('visible');
+  updateDashboard();
+  buildExerciseList();
+  updateProfileScreen();
+}
+
+// ── DASHBOARD ───────────────────────────────
+function updateDashboard() {
+  const p = profiles[state.profile];
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Buenos días' : hour < 18 ? 'Buenas tardes' : 'Buenas noches';
+  document.getElementById('dashGreeting').textContent = greeting;
+  document.getElementById('dashTitle').textContent = `Día ${state.currentDay} de ${state.freq}`;
+  document.getElementById('dashProfileTag').innerHTML = `${p.emoji} &nbsp;${p.label.replace(/^[^ ]+ /,'')}`;
+
+  // ring
+  const pct = Math.round((state.completedDays.length / state.freq) * 100);
+  const circ = 2 * Math.PI * 26;
+  const offset = circ - (circ * pct / 100);
+  document.getElementById('ringFill').style.strokeDashoffset = offset;
+  document.getElementById('ringPct').textContent = pct + '%';
+
+  // days
+  const row = document.getElementById('daysRow');
+  row.innerHTML = '';
+  const days = ['L','M','X','J','V','S','D'];
+  for (let i = 1; i <= state.freq; i++) {
+    const b = document.createElement('div');
+    b.className = 'day-bubble';
+    if (i === state.currentDay) b.classList.add('today');
+    if (state.completedDays.includes(i)) b.classList.add('done');
+    if (state.skippedDays.includes(i)) b.classList.add('skipped');
+    b.innerHTML = `<span class="day-label">${days[(i-1)%7]}</span><span class="day-num">${i}</span>`;
+    b.onclick = () => { state.currentDay = i; saveState(); updateDashboard(); };
+    row.appendChild(b);
+  }
+
+  // stats
+  document.getElementById('statDone').textContent = state.completedDays.length;
+  // streak
+  let streak = 0;
+  for (let i = state.currentDay; i >= 1; i--) {
+    if (state.completedDays.includes(i)) streak++;
+    else break;
+  }
+  document.getElementById('statStreak').textContent = streak + (streak > 0 ? '🔥' : '');
+
+  // today card
+  const cats = getProfileCategories();
+  document.getElementById('todayRoutineName').textContent = `${cats.length} secciones disponibles`;
+  document.getElementById('todayRoutineSub').textContent = 'Pausas · Post-trabajo · Ejercicio · Parte Superior';
+  const icons = { general:'💪', lumbar:'🔴', cervical:'🔵', combined:'🟡' };
+  document.getElementById('todayIcon').textContent = icons[state.profile] || '💪';
+}
+
+function getProfileCategories() {
+  return categories;
+}
+
+function completeDay() {
+  if (!state.completedDays.includes(state.currentDay)) {
+    state.completedDays.push(state.currentDay);
+    soundStart();
+    if (navigator.vibrate) navigator.vibrate([100,50,100]);
+    // check if week is done
+    const allDone = state.completedDays.length + state.skippedDays.length >= state.freq;
+    if (state.currentDay < state.freq && !allDone) {
+      setTimeout(() => { state.currentDay++; saveState(); updateDashboard(); }, 600);
+    } else if (allDone || state.completedDays.length === state.freq) {
+      showToast('¡Semana completada! 🎉');
+      setTimeout(() => askResetWeek(), 1200);
+    }
+    showToast('¡Día completado! 🎉');
+    saveState(); updateDashboard();
+  } else {
+    showToast('Este día ya fue completado');
+  }
+}
+
+function skipDay() {
+  if (!state.skippedDays.includes(state.currentDay)) {
+    state.skippedDays.push(state.currentDay);
+    if (state.currentDay < state.freq) {
+      setTimeout(() => { state.currentDay++; saveState(); updateDashboard(); }, 400);
+    }
+    showToast('Día saltado, sin problema');
+    saveState(); updateDashboard();
+  }
+}
+
+function goToExercises() { navTo('exercises', document.querySelectorAll('.nav-item')[1]); }
+
+// ── EXERCISE LIST ────────────────────────────
+let activeCategory = 0;
+
+function buildExerciseList() {
+  const sub = profiles[state.profile] ? profiles[state.profile].label : '';
+  document.getElementById('exlistSub').textContent = sub;
+
+  // tabs
+  const tabs = document.getElementById('categoryTabs');
+  tabs.innerHTML = '';
+  categories.forEach((cat, i) => {
+    const t = document.createElement('div');
+    t.className = 'tab-pill' + (i === activeCategory ? ' active' : '');
+    t.textContent = cat.label;
+    t.onclick = () => { activeCategory = i; buildExerciseList(); };
+    tabs.appendChild(t);
+  });
+
+  // exercises
+  const list = document.getElementById('exerciseList');
+  list.innerHTML = '';
+  const cat = categories[activeCategory];
+
+  // category banner
+  const banner = document.createElement('div');
+  banner.className = 'alert-banner info';
+  banner.innerHTML = `<strong>${cat.emoji} ${cat.label.replace(/^[^ ]+ /,'')}</strong> · ${cat.description}`;
+  list.appendChild(banner);
+
+  // profile warning if cervical/combined in upper body
+  if ((state.profile === 'cervical' || state.profile === 'combined') && cat.id === 'superior') {
+    const w = document.createElement('div');
+    w.className = 'alert-banner warn';
+    w.innerHTML = '<strong>⚠️ Precauciones cervicales:</strong><br>Mantén cuello NEUTRO en todos los ejercicios. Sin rotaciones forzadas. Detente ante hormigueo, mareo o dolor irradiado al brazo.';
+    list.appendChild(w);
+  }
+  if ((state.profile === 'lumbar' || state.profile === 'combined') && cat.id === 'ejercicio') {
+    const w = document.createElement('div');
+    w.className = 'alert-banner warn';
+    w.innerHTML = '<strong>⚠️ Estenosis lumbar:</strong><br>Si aparece claudicación (piernas que se "apagan" o dolor al caminar), para, descansa en flexión lumbar y retoma a menor ritmo.';
+    list.appendChild(w);
+  }
+
+  // filter by profile
+  const exs = cat.exercises.filter(e => e.profiles.includes(state.profile));
+
+  exs.forEach(ex => {
+    const card = document.createElement('div');
+    card.className = 'ex-card ' + cat.borderClass;
+
+    let timerBtn = '';
+    if (ex.timerMin) {
+      timerBtn = `<button class="ex-timer-btn" onclick="quickTimer(${ex.timerMin})">${ex.timerMin >= 1 ? ex.timerMin+'min' : '30seg'}</button>`;
+    }
+
+    let stepsHtml = ex.steps.map(s => `<li>${s}</li>`).join('');
+    let tagsHtml = ex.tags.map(t => `<span class="tag">${t}</span>`).join('');
+    let tipHtml = ex.tip ? `<div class="tip-box">💡 ${ex.tip}</div>` : '';
+    let warnHtml = ex.warn ? `<div class="warn-box">⚠️ ${ex.warn}</div>` : '';
+    let svgHtml = svgs[ex.svg] ? `<div class="ex-illustration">${svgs[ex.svg]}</div>` : '';
+
+    card.innerHTML = `
+      <div class="ex-card-top">
+        <div class="ex-meta">
+          <div class="ex-name">${ex.name}</div>
+          <div class="ex-dose">${ex.dose}</div>
+        </div>
+        ${timerBtn}
+      </div>
+      ${svgHtml}
+      <ul class="ex-steps" style="margin-bottom:6px">${stepsHtml}</ul>
+      ${tipHtml}
+      ${warnHtml}
+      <div class="tags-row">${tagsHtml}</div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+// ── PROFILE SCREEN ───────────────────────────
+function updateProfileScreen() {
+  const p = profiles[state.profile];
+  if (!p) return;
+  const disp = document.getElementById('profileDisplay');
+  disp.innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="font-size:36px">${p.emoji}</div>
+      <div>
+        <div style="font-size:16px;font-weight:700">${p.label}</div>
+        <div style="font-size:13px;color:var(--text2);margin-top:2px">Frecuencia: ${state.freq} días/semana</div>
+      </div>
+    </div>
+  `;
+
+  const safety = document.getElementById('safetyPanel');
+  safety.innerHTML = '';
+  if (p.warning) {
+    const w = document.createElement('div');
+    w.className = 'alert-banner warn';
+    w.innerHTML = `<strong>⚠️ Precauciones:</strong><br>${p.warning}`;
+    safety.appendChild(w);
+  }
+  if (p.restrictions.length) {
+    const r = document.createElement('div');
+    r.className = 'checklist';
+    r.innerHTML = p.restrictions.map(res => `
+      <div class="check-item done">
+        <div class="check-box"><span class="check-mark">✓</span></div>
+        <div>${res}</div>
+      </div>
+    `).join('');
+    safety.appendChild(r);
+  }
+}
+
+function resetApp() {
+  localStorage.removeItem(STORAGE_KEY);
+  document.getElementById('navBar').classList.remove('visible');
+  document.getElementById('themeToggle').classList.remove('visible');
+  showScreen('onboarding');
+  // reset selections
+  document.querySelectorAll('.profile-card').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('.freq-btn').forEach(b => b.classList.remove('selected'));
+  selectedProfile = null; selectedFreq = 5;
+  state = { profile:null, freq:5, currentDay:1, completedDays:[], skippedDays:[], currentCategory:0 };
+}
+
+
+// ── AUDIO ENGINE ─────────────────────────────
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playTone(freq, duration, type='sine', vol=0.4, delay=0) {
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+    gain.gain.setValueAtTime(0, ctx.currentTime + delay);
+    gain.gain.linearRampToValueAtTime(vol, ctx.currentTime + delay + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+    osc.start(ctx.currentTime + delay);
+    osc.stop(ctx.currentTime + delay + duration + 0.05);
+  } catch(e) {}
+}
+
+// 🟢 START sound — ascending two-tone "ready"
+function soundStart() {
+  playTone(440, 0.12, 'sine', 0.35, 0);
+  playTone(660, 0.20, 'sine', 0.35, 0.13);
+}
+
+// 🔴 END sound — three descending beeps "done"
+function soundEnd() {
+  playTone(880, 0.12, 'sine', 0.4, 0);
+  playTone(660, 0.12, 'sine', 0.4, 0.15);
+  playTone(440, 0.25, 'sine', 0.4, 0.30);
+}
+
+// ⏱ REST sound — soft mid tone "rest now"
+function soundRest() {
+  playTone(528, 0.30, 'sine', 0.25, 0);
+  playTone(396, 0.40, 'sine', 0.20, 0.32);
+}
+
+// 🔔 PAUSA sound — alarm-like pulse
+function soundPausa() {
+  for (let i = 0; i < 5; i++) {
+    playTone(880, 0.18, 'square', 0.3, i * 0.28);
+    playTone(660, 0.18, 'square', 0.25, i * 0.28 + 0.14);
+  }
+}
+
+// unlock audio on first user interaction
+document.addEventListener('touchstart', () => { try { getAudioCtx(); } catch(e){} }, { once: true });
+document.addEventListener('click',      () => { try { getAudioCtx(); } catch(e){} }, { once: true });
+
+
+// ── TIMER ────────────────────────────────────
+let mainSecs = 0, mainRunning = false, mainInterval = null;
+let pausaSecs = 45*60, pausaRunning = false, pausaInterval = null;
+
+function setMainTimer(min) {
+  if (mainRunning) { clearInterval(mainInterval); mainRunning = false; }
+  mainSecs = Math.round(min * 60);
+  document.getElementById('mainTimerBtn').textContent = '▶ Iniciar';
+  document.getElementById('mainTimerLabel').textContent = min >= 1 ? `${min} minutos` : '30 segundos';
+  updateMainDisplay();
+}
+
+function quickTimer(min) {
+  setMainTimer(min);
+  navTo('timerScreen', document.querySelectorAll('.nav-item')[2]);
+  setTimeout(() => toggleMainTimer(), 80);
+}
+
+function toggleMainTimer() {
+  if (mainRunning) {
+    clearInterval(mainInterval); mainRunning = false;
+    document.getElementById('mainTimerBtn').textContent = '▶ Continuar';
+    document.getElementById('floatTimer').classList.remove('active');
+    soundRest();
+  } else {
+    if (mainSecs === 0) { showToast('Selecciona un tiempo primero'); return; }
+    mainRunning = true;
+    document.getElementById('mainTimerBtn').textContent = '⏸ Pausar';
+    document.getElementById('floatTimer').classList.add('active');
+    soundStart();
+    mainInterval = setInterval(() => {
+      mainSecs--;
+      updateMainDisplay();
+      // warning beep at 3 seconds remaining
+      if (mainSecs === 3) playTone(660, 0.10, 'sine', 0.3);
+      if (mainSecs === 2) playTone(660, 0.10, 'sine', 0.3);
+      if (mainSecs === 1) playTone(660, 0.10, 'sine', 0.3);
+      if (mainSecs <= 0) {
+        clearInterval(mainInterval); mainRunning = false;
+        document.getElementById('mainTimerBtn').textContent = '▶ Iniciar';
+        document.getElementById('floatTimer').classList.remove('active');
+        soundEnd();
+        if (navigator.vibrate) navigator.vibrate([200,80,200,80,400]);
+        showAlert('✅','¡Serie completada!','Descansa 30-45 seg y continúa');
+      }
+    }, 1000);
+  }
+}
+
+function resetMainTimer() {
+  clearInterval(mainInterval); mainRunning = false; mainSecs = 0;
+  document.getElementById('mainTimerBtn').textContent = '▶ Iniciar';
+  document.getElementById('floatTimer').classList.remove('active');
+  updateMainDisplay();
+}
+
+function updateMainDisplay() {
+  const m = String(Math.floor(mainSecs/60)).padStart(2,'0');
+  const s = String(mainSecs%60).padStart(2,'0');
+  document.getElementById('mainTimerDisplay').textContent = `${m}:${s}`;
+  document.getElementById('floatTimer').textContent = `⏱ ${m}:${s}`;
+}
+
+function togglePausa() {
+  if (pausaRunning) {
+    clearInterval(pausaInterval); pausaRunning = false;
+    document.querySelector('.pausa-btn-go').textContent = '▶ Iniciar';
+  } else {
+    pausaRunning = true;
+    document.querySelector('.pausa-btn-go').textContent = '⏸ Pausar';
+    soundStart();
+    pausaInterval = setInterval(() => {
+      pausaSecs--;
+      updatePausaDisplay();
+      if (pausaSecs <= 0) {
+        clearInterval(pausaInterval); pausaRunning = false;
+        pausaSecs = 45*60;
+        document.querySelector('.pausa-btn-go').textContent = '▶ Iniciar';
+        updatePausaDisplay();
+        soundPausa();
+        if (navigator.vibrate) navigator.vibrate([300,100,300,100,300,100,300,100,300]);
+        showAlert('⏰','¡Hora de tu pausa activa!','Levántate y haz los ejercicios de pausa laboral');
+      }
+    }, 1000);
+  }
+}
+
+function resetPausa() {
+  clearInterval(pausaInterval); pausaRunning = false;
+  pausaSecs = 45*60;
+  document.querySelector('.pausa-btn-go').textContent = '▶ Iniciar';
+  updatePausaDisplay();
+}
+
+function updatePausaDisplay() {
+  const m = String(Math.floor(pausaSecs/60)).padStart(2,'0');
+  const s = String(pausaSecs%60).padStart(2,'0');
+  document.getElementById('pausaDisplay').textContent = `${m}:${s}`;
+}
+
+// ── SMART WEEK RESET ─────────────────────────
+function askResetWeek() {
+  const done   = state.completedDays.length;
+  const skipped = state.skippedDays.length;
+  const total  = state.freq;
+
+  const rwDialog = document.getElementById('resetWeekDialog');
+  const rwEmoji  = document.getElementById('rwEmoji');
+  const rwTitle  = document.getElementById('rwTitle');
+  const rwSub    = document.getElementById('rwSub');
+  const rwOpts   = document.getElementById('rwOptions');
+
+  rwOpts.innerHTML = '';
+
+  if (done === 0 && skipped === 0) {
+    // Nothing done yet — just reset quietly
+    doResetWeek(false);
+    return;
+  }
+
+  // Build message
+  const missed = total - done - skipped;
+  let emoji = done >= total * 0.8 ? '🎉' : done >= total * 0.5 ? '💪' : '📅';
+  rwEmoji.textContent = emoji;
+  rwTitle.textContent = 'Resumen de semana';
+  rwSub.innerHTML =
+    `Completaste <strong>${done} de ${total} días</strong>.` +
+    (skipped > 0 ? ` Saltaste ${skipped} día${skipped>1?'s':''}.` : '') +
+    (missed > 0  ? ` Faltaron ${missed} día${missed>1?'s':''}.` : '') +
+    '<br><br>¿Cómo quieres arrancar la nueva semana?';
+
+  // Option 1: Fresh start (always shown)
+  const btn1 = document.createElement('button');
+  btn1.className = 'alert-close';
+  btn1.style.cssText = 'font-size:15px;padding:13px 20px;border-radius:14px;';
+  btn1.innerHTML = '🔄 Semana nueva · desde Día 1 <span style="font-size:12px;opacity:.7;display:block;margin-top:2px">Recomendado siempre</span>';
+  btn1.onclick = () => { doResetWeek(false); closeResetDialog(); };
+  rwOpts.appendChild(btn1);
+
+  // Option 2: Recover 1 day — only if there were missed/skipped days AND not all skipped
+  if ((skipped > 0 || missed > 0) && done > 0) {
+    const btn2 = document.createElement('button');
+    btn2.className = 'alert-close';
+    btn2.style.cssText = 'font-size:15px;padding:13px 20px;border-radius:14px;background:var(--info);';
+    btn2.innerHTML = '↩ Recuperar 1 día pendiente <span style="font-size:12px;opacity:.75;display:block;margin-top:2px">Solo si te sientes bien · no compensar más de 1</span>';
+    btn2.onclick = () => { doResetWeek(true); closeResetDialog(); };
+    rwOpts.appendChild(btn2);
+  }
+
+  // Safety note
+  const note = document.createElement('div');
+  note.style.cssText = 'font-size:13px;color:var(--text3);margin-top:4px;line-height:1.5;';
+  note.textContent = '⚠️ Para estenosis, no se recomienda compensar más de 1 día perdido.';
+  rwOpts.appendChild(note);
+
+  rwDialog.classList.add('active');
+}
+
+function doResetWeek(recoverOne) {
+  if (recoverOne) {
+    // Start at day 2 with day 1 pre-completed (recovery day)
+    state.currentDay = 2;
+    state.completedDays = [1];
+    state.skippedDays = [];
+    showToast('1 día de recuperación incluido 💪');
+  } else {
+    state.currentDay = 1;
+    state.completedDays = [];
+    state.skippedDays = [];
+    showToast('¡Nueva semana, fresco! 🔄');
+  }
+  saveState();
+  updateDashboard();
+}
+
+function closeResetDialog() {
+  document.getElementById('resetWeekDialog').classList.remove('active');
+}
+
+
+// ── NAVIGATION ───────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function navTo(screenId, el) {
+  showScreen(screenId);
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  if (screenId === 'exercises') buildExerciseList();
+  if (screenId === 'profileScreen') updateProfileScreen();
+}
+
+// ── UI HELPERS ───────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function showAlert(emoji, title, sub) {
+  document.getElementById('alertEmoji').textContent = emoji;
+  document.getElementById('alertTitle').textContent = title;
+  document.getElementById('alertSub').textContent = sub;
+  document.getElementById('alertOverlay').classList.add('active');
+}
+
+function closeAlert() {
+  document.getElementById('alertOverlay').classList.remove('active');
+}
+
+// ── DARK MODE ────────────────────────────────
+function toggleTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const newTheme = isDark ? 'light' : 'dark';
+  applyTheme(newTheme);
+  localStorage.setItem('spinewo_theme', newTheme);
+}
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  const btn = document.getElementById('themeToggle');
+  btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+}
+
+function loadTheme() {
+  const saved = localStorage.getItem('spinewo_theme');
+  if (saved) {
+    applyTheme(saved);
+  } else {
+    // detect system preference
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(prefersDark ? 'dark' : 'light');
+  }
+  // listen for system changes
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+    if (!localStorage.getItem('spinewo_theme')) {
+      applyTheme(e.matches ? 'dark' : 'light');
+    }
+  });
+}
+
+// ── INIT ─────────────────────────────────────
+(function init() {
+  loadTheme();
+  const loaded = loadState();
+  if (loaded && state.profile) {
+    initMainApp();
+  }
+  // pre-select if returning
+})();
+</script>
+</body>
+</html>

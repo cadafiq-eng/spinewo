@@ -1,0 +1,26 @@
+{
+  "name": "SpineWO v.1",
+  "short_name": "SpineWO",
+  "description": "Ejercicio seguro adaptado a estenosis cervical y lumbar",
+  "start_url": "/spinewo/SpineWO_v1.html",
+  "scope": "/spinewo/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F1410",
+  "theme_color": "#2D6A4F",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
