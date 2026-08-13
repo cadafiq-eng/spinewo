@@ -1,12 +1,15 @@
-const CACHE_NAME = "rutinas-combinadas-pwa-v2-20260813b";
+const CACHE_NAME = "rutinas-combinadas-pwa-v3-20260813c";
 
 const APP_SHELL = [
   "./",
   "./rutinas-combinadas-v3.html",
-  "./rutinas-combinadas-v3.html?v=20260813b",
+  "./rutinas-combinadas-v3.html?v=20260813c",
   "./manifest.webmanifest",
-  "./manifest.webmanifest?v=20260813b",
+  "./manifest.webmanifest?v=20260813c",
   "./assets/app-icon.svg",
+  "./assets/app-icon-192.png",
+  "./assets/app-icon-512.png",
+  "./assets/apple-touch-icon.png",
   "./assets/neck-demos-v1.png",
   "./assets/upper-demos-v1.png",
   "./assets/lower-demos-v1.png"

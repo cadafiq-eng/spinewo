@@ -1,8 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#112635"/>
-  <path d="M96 352c24-61 76-98 160-98s136 37 160 98v54H96v-54Z" fill="#dbeebe"/>
-  <circle cx="256" cy="176" r="68" fill="#f7faf5"/>
-  <path d="M174 170c24-36 53-54 86-54 37 0 66 21 86 63" fill="none" stroke="#6f8f2f" stroke-width="26" stroke-linecap="round"/>
-  <path d="M190 342h132M214 390h84" stroke="#112635" stroke-width="28" stroke-linecap="round"/>
-  <path d="M149 96h64M299 96h64" stroke="#dbeebe" stroke-width="26" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="bg" x1="96" y1="40" x2="416" y2="472" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8aa847"/>
+      <stop offset=".52" stop-color="#2f6b53"/>
+      <stop offset="1" stop-color="#112635"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <path d="M112 360c56 48 125 72 207 72 35 0 66-4 94-12v48H112v-108Z" fill="#0d1d26" opacity=".18"/>
+  <path d="M116 166c40-47 88-70 144-70 61 0 111 27 150 82" fill="none" stroke="#dbeebe" stroke-width="28" stroke-linecap="round" opacity=".92"/>
+  <path d="M99 247c46-39 95-59 148-59 65 0 119 32 163 95" fill="none" stroke="#b9d97a" stroke-width="20" stroke-linecap="round" opacity=".92"/>
+
+  <circle cx="256" cy="146" r="42" fill="#f7faf5"/>
+  <path d="M256 204v102" fill="none" stroke="#f7faf5" stroke-width="42" stroke-linecap="round"/>
+  <path d="M246 228c-40 15-75 43-103 83" fill="none" stroke="#f7faf5" stroke-width="32" stroke-linecap="round"/>
+  <path d="M267 228c38 14 72 40 101 79" fill="none" stroke="#f7faf5" stroke-width="32" stroke-linecap="round"/>
+  <path d="M238 306l-44 90" fill="none" stroke="#f7faf5" stroke-width="34" stroke-linecap="round"/>
+  <path d="M274 306l48 90" fill="none" stroke="#f7faf5" stroke-width="34" stroke-linecap="round"/>
+  <path d="M218 236c18 17 40 25 67 25" fill="none" stroke="#2f6b53" stroke-width="10" stroke-linecap="round" opacity=".72"/>
+  <path d="M178 104c18-20 43-32 73-36" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" opacity=".28"/>
 </svg>
