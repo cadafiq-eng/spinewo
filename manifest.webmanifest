@@ -3,7 +3,7 @@
   "short_name": "Rutinas",
   "description": "App de rutinas terapeuticas y ejercicios con demos humanas, timer y marcadores.",
   "lang": "es-MX",
-  "start_url": "./rutinas-combinadas-v3.html",
+  "start_url": "./rutinas-combinadas-v3.html?v=20260813b",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
@@ -12,7 +12,7 @@
   "categories": ["health", "fitness", "productivity"],
   "icons": [
     {
-      "src": "assets/app-icon.svg",
+      "src": "assets/app-icon.svg?v=20260813b",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
@@ -22,12 +22,12 @@
     {
       "name": "Biblioteca",
       "short_name": "Ejercicios",
-      "url": "./rutinas-combinadas-v3.html#biblioteca"
+      "url": "./rutinas-combinadas-v3.html?v=20260813b#biblioteca"
     },
     {
       "name": "Rutinas",
       "short_name": "Rutinas",
-      "url": "./rutinas-combinadas-v3.html#rutinas"
+      "url": "./rutinas-combinadas-v3.html?v=20260813b#rutinas"
     }
   ]
 }

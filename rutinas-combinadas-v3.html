@@ -7,9 +7,9 @@
   <meta name="color-scheme" content="light">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Rutinas">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/app-icon.svg">
+  <link rel="manifest" href="manifest.webmanifest?v=20260813b">
+  <link rel="icon" href="assets/app-icon.svg?v=20260813b" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/app-icon.svg?v=20260813b">
   <title>Rutinas Combinadas PWA</title>
   <style>
     :root {
@@ -589,7 +589,7 @@
         <div class="mark">RC</div>
         <div>
           <h1>Rutinas Combinadas</h1>
-          <p>v3 · figuras humanas</p>
+          <p>v4 · figuras humanas</p>
         </div>
       </div>
 
@@ -1357,7 +1357,7 @@
     window.addEventListener("offline", () => setPwaStatus("Modo offline"));
 
     if ("serviceWorker" in navigator && location.protocol !== "file:") {
-      navigator.serviceWorker.register("./sw.js")
+      navigator.serviceWorker.register("./sw.js?v=20260813b")
         .then(() => setPwaStatus(navigator.onLine ? "Lista para uso offline" : "Modo offline"))
         .catch(() => setPwaStatus("Sin cache offline"));
     } else if (location.protocol === "file:") {
