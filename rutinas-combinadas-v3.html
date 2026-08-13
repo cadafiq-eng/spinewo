@@ -1,0 +1,1372 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#112635">
+  <meta name="color-scheme" content="light">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rutinas">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/app-icon.svg">
+  <title>Rutinas Combinadas PWA</title>
+  <style>
+    :root {
+      --bg: #f3f7f3;
+      --panel: #ffffff;
+      --ink: #172033;
+      --muted: #667085;
+      --line: #dfe7dc;
+      --primary: #6f8f2f;
+      --primary-2: #2d4f3b;
+      --accent: #176b87;
+      --warm: #b86936;
+      --therapy: #5f6f52;
+      --normal: #875c32;
+      --danger: #b42318;
+      --soft: #edf4e8;
+      --shadow: 0 14px 34px rgba(39, 56, 35, .10);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(180deg, #e9f1de 0, #f7faf5 220px, var(--bg) 100%);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+    }
+
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: max(22px, env(safe-area-inset-top)) 18px 22px;
+      background:
+        linear-gradient(180deg, #152d2e 0%, #1f3427 54%, #112635 100%);
+      color: white;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: #dbeebe;
+      color: #112635;
+      font-weight: 900;
+      letter-spacing: .02em;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.15;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      color: #b9c7d3;
+      font-size: 12px;
+    }
+
+    .side-label {
+      margin: 22px 0 8px;
+      color: #9fb1c0;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .mode-grid,
+    .nav-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .mode-btn,
+    .nav-btn {
+      min-height: 42px;
+      padding: 10px 12px;
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.06);
+      color: #e8f0f6;
+      text-align: left;
+      transition: transform .15s ease, background .15s ease, border-color .15s ease;
+    }
+
+    .mode-btn:hover,
+    .nav-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(255,255,255,.10);
+    }
+
+    .mode-btn.active,
+    .nav-btn.active {
+      background: #dbeebe;
+      color: #112635;
+      border-color: #dbeebe;
+      font-weight: 800;
+    }
+
+    .mini-card {
+      margin-top: 18px;
+      padding: 12px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.06);
+      color: #d7e2ea;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .install-card {
+      display: grid;
+      gap: 10px;
+      background: rgba(219, 238, 190, .12);
+    }
+
+    .install-actions {
+      display: grid;
+      gap: 8px;
+    }
+
+    .pwa-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #dbeebe;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .pwa-status::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #9bd35c;
+      box-shadow: 0 0 0 3px rgba(155, 211, 92, .14);
+    }
+
+    main {
+      padding: 22px;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 38px);
+      letter-spacing: 0;
+      color: #142119;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.45;
+      max-width: 820px;
+    }
+
+    .timer {
+      min-width: 210px;
+      padding: 14px;
+      border-radius: var(--radius);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--primary);
+    }
+
+    .timer-time {
+      margin: 0 0 10px;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 34px;
+      font-weight: 800;
+      text-align: center;
+      color: var(--primary-2);
+    }
+
+    .timer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(180px, 1.2fr) minmax(150px, .7fr) minmax(150px, .7fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: white;
+      color: var(--ink);
+    }
+
+    .btn {
+      min-height: 38px;
+      padding: 9px 12px;
+      border-radius: var(--radius);
+      background: var(--primary);
+      color: white;
+      font-weight: 800;
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(45, 79, 59, .16);
+    }
+
+    .btn.secondary {
+      background: #e7edf3;
+      color: var(--ink);
+    }
+
+    .btn.ghost {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--line);
+    }
+
+    .btn.light {
+      background: #dbeebe;
+      color: #163022;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .routine-panel {
+      grid-column: span 4;
+      overflow: hidden;
+    }
+
+    .library-panel {
+      grid-column: span 8;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      background: #fbfdf9;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .panel-body {
+      padding: 14px 16px 16px;
+    }
+
+    .routine-list,
+    .exercise-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .routine-card,
+    .exercise-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcfe;
+      padding: 12px;
+      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .routine-card:hover,
+    .exercise-card:hover {
+      transform: translateY(-1px);
+      border-color: #c6d7bd;
+      box-shadow: 0 10px 22px rgba(39, 56, 35, .08);
+    }
+
+    .routine-card h3,
+    .exercise-card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+
+    .tag {
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--soft);
+      color: var(--primary-2);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .tag.therapy { color: #39432f; background: #edf3e9; }
+    .tag.normal { color: #69411e; background: #f4ede6; }
+    .tag.warning { color: var(--danger); background: #fff1f0; }
+
+    .steps {
+      margin: 8px 0 10px 18px;
+      padding: 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .video-area {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(260px, .8fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    video {
+      width: 100%;
+      max-height: 520px;
+      background: #081722;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+    }
+
+    .video-empty {
+      min-height: 260px;
+      display: grid;
+      place-items: center;
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+      color: var(--muted);
+      padding: 24px;
+      text-align: center;
+      background: #fbfcfe;
+    }
+
+    .demo-stage {
+      min-height: 260px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #f7fafc;
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .demo-visual {
+      min-height: 360px;
+      border-radius: var(--radius);
+      background: #eaf2f6;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 12px;
+    }
+
+    .demo-visual svg {
+      width: min(100%, 360px);
+      height: 190px;
+    }
+
+    .fitness-sprite,
+    .upper-sprite,
+    .lower-sprite {
+      width: min(100%, 390px);
+      aspect-ratio: 1 / 1;
+      max-height: 430px;
+      border-radius: 8px;
+      background-size: 200% 200%;
+      background-repeat: no-repeat;
+      box-shadow: inset 0 0 0 1px rgba(23, 32, 51, .06);
+    }
+
+    .fitness-sprite { background-image: url("assets/neck-demos-v1.png"); }
+    .upper-sprite { background-image: url("assets/upper-demos-v1.png"); }
+    .lower-sprite { background-image: url("assets/lower-demos-v1.png"); }
+
+    .fitness-sprite.chin { background-position: 0% 0%; }
+    .fitness-sprite.tilt { background-position: 100% 0%; }
+    .fitness-sprite.turn { background-position: 0% 100%; }
+    .fitness-sprite.nod { background-position: 100% 100%; }
+
+    .upper-sprite.wrist { background-position: 0% 0%; }
+    .upper-sprite.hands { background-position: 100% 0%; }
+    .upper-sprite.nerve-arm { background-position: 0% 100%; }
+    .upper-sprite.scapula { background-position: 100% 100%; }
+
+    .lower-sprite.calf { background-position: 0% 0%; }
+    .lower-sprite.ankle { background-position: 100% 0%; }
+    .lower-sprite.march { background-position: 0% 100%; }
+    .lower-sprite.sitstand { background-position: 100% 100%; }
+
+    .demo-notes {
+      display: grid;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .demo-dose {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    @keyframes nod {
+      0%, 100% { transform: rotate(0deg); }
+      45% { transform: rotate(9deg); }
+    }
+
+    @keyframes tilt {
+      0%, 100% { transform: rotate(0deg); }
+      45% { transform: rotate(-12deg); }
+    }
+
+    @keyframes turn {
+      0%, 100% { transform: rotateY(0deg); }
+      45% { transform: rotateY(28deg); }
+    }
+
+    @keyframes chin {
+      0%, 100% { transform: translateX(0); }
+      45% { transform: translateX(-16px); }
+    }
+
+    .head-nod { transform-origin: 180px 116px; animation: nod 2.6s ease-in-out infinite; }
+    .head-tilt { transform-origin: 180px 116px; animation: tilt 2.6s ease-in-out infinite; }
+    .head-turn { transform-origin: 180px 116px; animation: turn 2.6s ease-in-out infinite; }
+    .head-chin { animation: chin 2.6s ease-in-out infinite; }
+
+    .segment-editor {
+      display: grid;
+      gap: 10px;
+    }
+
+    .quick-tools {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .hint {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      background: #fff8e6;
+      color: #6f4c00;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .segment-list {
+      display: grid;
+      gap: 8px;
+      max-height: 360px;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .segment-row {
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcfe;
+    }
+
+    .segment-row strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .segment-row small {
+      color: var(--muted);
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      aside {
+        position: static;
+        height: auto;
+      }
+      .mode-grid, .nav-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .topbar,
+      .toolbar,
+      .video-area {
+        grid-template-columns: 1fr;
+      }
+      .routine-panel,
+      .library-panel {
+        grid-column: span 12;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <div class="mark">RC</div>
+        <div>
+          <h1>Rutinas Combinadas</h1>
+          <p>v3 · figuras humanas</p>
+        </div>
+      </div>
+
+      <div class="side-label">Modo</div>
+      <div class="mode-grid">
+        <button class="mode-btn active" data-mode="all">Todo</button>
+        <button class="mode-btn" data-mode="therapeutic">Terapeutico</button>
+        <button class="mode-btn" data-mode="normal">Normal</button>
+        <button class="mode-btn" data-mode="quick">Rapido</button>
+      </div>
+
+      <div class="side-label">Vista</div>
+      <div class="nav-grid">
+        <button class="nav-btn active" data-view="library">Biblioteca</button>
+        <button class="nav-btn" data-view="routines">Rutinas</button>
+        <button class="nav-btn" data-view="segments">Marcadores</button>
+        <button class="nav-btn" data-view="safety">Seguridad</button>
+      </div>
+
+      <div class="mini-card">
+        Para instalarla, abre esta carpeta desde un servidor local o hosting. Como archivo <strong>file://</strong> sigue funcionando, pero sin instalacion PWA.
+      </div>
+
+      <div class="mini-card install-card">
+        <span class="pwa-status" id="pwaStatus">Lista para uso local</span>
+        <div class="install-actions">
+          <button class="btn light hidden" id="installPwa">Instalar app</button>
+          <button class="btn ghost" id="refreshApp">Actualizar cache</button>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div>
+          <h1 class="page-title">Rutinas con demos humanas</h1>
+          <p class="subtitle">Elige un ejercicio para ver una silueta humana demostrativa con series, repeticiones y pasos. Los videos largos quedan como apoyo opcional.</p>
+        </div>
+        <section class="timer" aria-label="Timer">
+          <p class="timer-time" id="timerText">00:00</p>
+          <div class="timer-actions">
+            <button class="btn" id="timerStart">Iniciar</button>
+            <button class="btn secondary" id="timerReset">Reset</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="toolbar">
+        <input class="field" id="search" placeholder="Buscar ejercicio, zona o video">
+        <select class="field" id="areaFilter">
+          <option value="all">Todas las zonas</option>
+          <option value="cuello">Cuello</option>
+          <option value="manos">Manos y brazos</option>
+          <option value="piernas">Piernas y circulacion</option>
+          <option value="core">Core</option>
+          <option value="full">Cuerpo completo</option>
+        </select>
+        <select class="field" id="videoSource">
+          <option value="demo">Demos ilustradas</option>
+          <option value="relative">Videos locales relativos</option>
+          <option value="drive">Abrir en Drive</option>
+        </select>
+      </div>
+
+      <section class="grid" id="mainGrid">
+        <section class="panel routine-panel" data-section="routines">
+          <div class="panel-head">
+            <h2>Rutinas sugeridas</h2>
+            <span class="tag" id="routineCount">0</span>
+          </div>
+          <div class="panel-body">
+            <div class="routine-list" id="routineList"></div>
+          </div>
+        </section>
+
+        <section class="panel library-panel" data-section="library">
+          <div class="panel-head">
+            <h2>Biblioteca de ejercicios</h2>
+            <span class="tag" id="exerciseCount">0</span>
+          </div>
+          <div class="panel-body">
+            <div class="exercise-list" id="exerciseList"></div>
+          </div>
+        </section>
+      </section>
+
+      <section class="video-area">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 id="playerTitle">Reproductor</h2>
+            <button class="btn ghost" id="openDriveBtn">Abrir video</button>
+          </div>
+          <div class="panel-body">
+            <div class="demo-stage" id="demoStage">
+              <div class="demo-visual" id="demoVisual"></div>
+              <div class="demo-notes">
+                <div class="demo-dose" id="demoDose"></div>
+                <ol class="steps" id="demoSteps"></ol>
+              </div>
+            </div>
+            <video id="player" controls playsinline></video>
+            <div class="video-empty" id="videoEmpty">Selecciona un ejercicio para cargar su video.</div>
+            <div class="quick-tools" style="margin-top:10px">
+              <button class="btn secondary" id="back5">-5s</button>
+              <button class="btn secondary" id="forward5">+5s</button>
+              <button class="btn" id="markStart">Inicio util</button>
+              <button class="btn" id="markEnd">Fin util</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" data-section="segments">
+          <div class="panel-head">
+            <h2>Marcadores</h2>
+            <button class="btn secondary" id="captureTime">Usar tiempo actual</button>
+          </div>
+          <div class="panel-body segment-editor">
+            <p class="hint">Para videos con comentarios: reproduce hasta el movimiento clave, pulsa <strong>Inicio util</strong>, avanza al final del movimiento y pulsa <strong>Fin util</strong>. Luego guarda.</p>
+            <input class="field" id="segmentName" placeholder="Nombre del fragmento">
+            <div class="two">
+              <input class="field" id="segmentStart" placeholder="Inicio 00:00">
+              <input class="field" id="segmentEnd" placeholder="Fin 00:45">
+            </div>
+            <div class="two">
+              <button class="btn" id="saveSegment">Guardar marcador</button>
+              <button class="btn secondary" id="previewSegment">Probar fragmento</button>
+            </div>
+            <div class="two">
+              <button class="btn ghost" id="copySegments">Copiar marcadores</button>
+              <button class="btn ghost" id="downloadSegments">Descargar JSON</button>
+            </div>
+            <label class="btn secondary" style="display:grid;place-items:center">
+              Importar JSON
+              <input id="importSegments" type="file" accept="application/json,.json" hidden>
+            </label>
+            <div class="segment-list" id="segmentList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel hidden" data-section="safety" id="safetyPanel">
+        <div class="panel-head"><h2>Reglas de seguridad</h2></div>
+        <div class="panel-body">
+          <ul class="steps">
+            <li>Dolor agudo, mareo, adormecimiento progresivo o dolor irradiado: detener la rutina.</li>
+            <li>En ejercicios terapeuticos, priorizar rango comodo y respiracion tranquila.</li>
+            <li>Para videos largos, usa marcadores de 30 a 90 segundos por ejercicio.</li>
+            <li>Si Drive no permite reproducir el tramo exacto, usa la opcion de videos locales relativos.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const videos = {
+      cuello: {
+        title: "Dolor cuello",
+        file: "Videos/Dolor_cuello.mp4",
+        drive: "https://drive.google.com/file/d/1qc8xsK0DOIXinAUFiT-RqagrYIEUY5B6/view"
+      },
+      manos: {
+        title: "Ejercicios manos",
+        file: "Videos/Ejercicios_manos.mp4",
+        drive: "https://drive.google.com/file/d/1rKhcEaKi-pw8khy4kPyepq6b1FEx3Lg4/view"
+      },
+      neuroPiernas: {
+        title: "Neurodinamicos piernas",
+        file: "Videos/Ejercicios_Neurodinamicos_piernas.mp4",
+        drive: "https://drive.google.com/file/d/1tp--fskOA7-XpCYNYZmAOiJieT2zyl_Q/view"
+      },
+      circulacion: {
+        title: "Circulacion pies y piernas",
+        file: "Videos/Circulación_pies_ piernas.mp4",
+        drive: "https://drive.google.com/file/d/1EJSt9lMR5q2qiiFVKNfMmG759UEF08mp/view"
+      },
+      fuerzaPiernas: {
+        title: "Recuperar fuerza piernas",
+        file: "Videos/Recuperar_fuerza_piernas.mp4",
+        drive: "https://drive.google.com/file/d/1mkdPSRpaC5ZAK1xByonIQHx_pq_kalei/view"
+      },
+      masaPiernas: {
+        title: "Masa muscular piernas",
+        file: "Videos/Masa_nuscular_piernas.mp4",
+        drive: "https://drive.google.com/file/d/1asS9_k6TWWHyVRKutzPyaMguBQXOm5z2/view"
+      },
+      gluteos: {
+        title: "Gluteos abdomen piernas",
+        file: "Videos/Gluteos_abdome_piernas.mp4",
+        drive: "https://drive.google.com/file/d/1Duf3d_DrBY-KD0IbZwabTwkBcrrUAaIW/view"
+      },
+      pesas: {
+        title: "Todo el cuerpo pesas",
+        file: "Videos/Todo_el_cuerpo_pesas.mp4",
+        drive: "https://drive.google.com/file/d/17yhycwMZjCtLlr3pGfemM28PCIlXwJP6/view"
+      },
+      brazos: {
+        title: "Movilizacion sistema nervioso brazos",
+        file: "Videos/Movilizacion sistema nervioso de los brazos.mp4",
+        drive: "https://drive.google.com/file/d/17fnL0oQNnMZxRCLFK1mvG1IiSzp-jSj1/view"
+      }
+    };
+
+    const exercises = [
+      { id: "cuello-retraccion", title: "Retraccion cervical", mode: "therapeutic", area: "cuello", video: "cuello", demo: "chin", start: 0, end: 40, dose: "2 series x 8 reps", rest: "20s", level: "suave", steps: ["Sentado o de pie, espalda larga", "Lleva la barbilla hacia atras como haciendo papada suave", "No mires hacia abajo; la cabeza se desliza hacia atras", "Mantén 2 segundos y vuelve lento"] },
+      { id: "cuello-inclinacion", title: "Inclinacion lateral cervical", mode: "therapeutic", area: "cuello", video: "cuello", demo: "tilt", start: 0, end: 45, dose: "2 series x 20s por lado", rest: "20s", level: "suave", steps: ["Hombros abajo y relajados", "Inclina la oreja hacia el hombro sin levantar el hombro", "Mantén tension leve, nunca dolor", "Regresa al centro y cambia de lado"] },
+      { id: "cuello-rotacion", title: "Rotacion cervical suave", mode: "therapeutic", area: "cuello", video: "cuello", demo: "turn", start: 0, end: 45, dose: "2 series x 6 reps por lado", rest: "20s", level: "suave", steps: ["Mira al frente con menton neutro", "Gira la cabeza lentamente a un lado", "Detente antes de dolor o mareo", "Vuelve al centro y repite al otro lado"] },
+      { id: "cuello-flexion-extension", title: "Flexion y extension leve", mode: "therapeutic", area: "cuello", video: "cuello", demo: "nod", start: 0, end: 45, dose: "2 series x 6 reps", rest: "20s", level: "suave", steps: ["Baja ligeramente la barbilla hacia el pecho", "Sube solo hasta mirar al frente o un poco arriba", "Movimiento corto y controlado", "Evita forzar si aparece mareo"] },
+      { id: "manos-munecas-circulos", title: "Circulos de muneca", mode: "therapeutic", area: "manos", video: "manos", demo: "wrist", start: 0, end: 45, dose: "2 series x 8 circulos por lado", rest: "15s", level: "suave", steps: ["Apoya el brazo o mantenlo relajado frente al cuerpo", "Dibuja circulos pequenos con la muneca", "Cambia de direccion sin acelerar", "Mantén hombros y cuello relajados"] },
+      { id: "manos-apertura-cierre", title: "Apertura y cierre de manos", mode: "therapeutic", area: "manos", video: "manos", demo: "hands", start: 0, end: 45, dose: "2 series x 10 reps", rest: "15s", level: "suave", steps: ["Abre los dedos como si estiraras la palma", "Cierra la mano sin apretar fuerte", "Haz el movimiento lento y completo", "Detente si aparece dolor punzante"] },
+      { id: "brazos-neuro", title: "Deslizamiento nervioso de brazo", mode: "therapeutic", area: "manos", video: "brazos", demo: "nerve-arm", start: 0, end: 70, dose: "2 series x 6 reps por lado", rest: "20s", level: "suave", steps: ["Eleva el brazo solo hasta rango comodo", "Extiende muneca y dedos suavemente", "Regresa antes de hormigueo sostenido", "El objetivo es deslizar, no estirar fuerte"] },
+      { id: "escapulas-retraccion", title: "Retraccion escapular", mode: "therapeutic", area: "manos", video: "brazos", demo: "scapula", start: 0, end: 45, dose: "2 series x 8 reps", rest: "20s", level: "suave", steps: ["Brazos relajados a los lados", "Lleva los omoplatos suavemente hacia atras", "Evita subir hombros hacia las orejas", "Mantén 2 segundos y suelta lento"] },
+      { id: "tobillos-bomba", title: "Bomba de tobillo", mode: "therapeutic", area: "piernas", video: "circulacion", demo: "ankle", start: 0, end: 45, dose: "2 series x 12 reps por pie", rest: "15s", level: "suave", steps: ["Sentado, extiende una pierna de forma comoda", "Lleva la punta del pie hacia ti", "Luego apunta suavemente hacia adelante", "Alterna pies y evita movimientos bruscos"] },
+      { id: "elevacion-talones", title: "Elevacion de talones", mode: "therapeutic", area: "piernas", video: "circulacion", demo: "calf", start: 0, end: 45, dose: "2 series x 10 reps", rest: "20s", level: "suave", steps: ["De pie, usa apoyo si lo necesitas", "Sube talones controlando el equilibrio", "Baja lento hasta apoyar todo el pie", "Mantén rodillas suaves, sin bloquear"] },
+      { id: "marcha-suave", title: "Marcha suave en sitio", mode: "therapeutic", area: "piernas", video: "neuroPiernas", demo: "march", start: 0, end: 60, dose: "2 series x 30s", rest: "30s", level: "suave", steps: ["Marcha en el lugar con postura erguida", "Eleva rodillas a una altura comoda", "Respira sin contener el aire", "Usa apoyo si hay inseguridad"] },
+      { id: "sentarse-pararse", title: "Sentarse y pararse controlado", mode: "therapeutic", area: "piernas", video: "fuerzaPiernas", demo: "sitstand", start: 0, end: 70, dose: "2 series x 6 reps", rest: "45s", level: "base", steps: ["Siéntate al borde de una silla estable", "Inclina el tronco ligeramente hacia adelante", "Ponte de pie empujando el piso con los pies", "Vuelve a sentarte lento, sin dejarte caer"] },
+      { id: "gluteos-core", title: "Gluteos, abdomen y piernas", mode: "normal", area: "core", video: "gluteos", start: 0, end: 90, dose: "20 a 30 min", steps: ["Activar abdomen", "Controlar rodillas", "Subir dificultad gradualmente"] },
+      { id: "pesas-full", title: "Cuerpo completo con pesas", mode: "normal", area: "full", video: "pesas", start: 0, end: 90, dose: "30 a 45 min", steps: ["Calentar primero", "Usar carga controlable", "Mantener tecnica antes de subir peso"] },
+      { id: "masa-piernas", title: "Fuerza y masa muscular de piernas", mode: "normal", area: "piernas", video: "masaPiernas", start: 0, end: 90, dose: "3 series", steps: ["Calidad antes de carga", "Descanso suficiente", "No entrenar con dolor articular agudo"] }
+    ];
+
+    const routines = [
+      { id: "pausa-terapeutica", title: "Pausa laboral terapeutica", mode: "quick", minutes: 4, items: ["tobillos-bomba", "cuello-retraccion", "manos-apertura-cierre"] },
+      { id: "piernas-recuperacion", title: "Piernas y circulacion", mode: "therapeutic", minutes: 18, items: ["tobillos-bomba", "elevacion-talones", "marcha-suave", "sentarse-pararse"] },
+      { id: "cuello-suave", title: "Cuello suave", mode: "therapeutic", minutes: 10, items: ["cuello-retraccion", "cuello-inclinacion", "cuello-rotacion", "cuello-flexion-extension"] },
+      { id: "cuello-brazos", title: "Cuello, brazos y manos", mode: "therapeutic", minutes: 16, items: ["cuello-retraccion", "cuello-inclinacion", "brazos-neuro", "escapulas-retraccion", "manos-munecas-circulos", "manos-apertura-cierre"] },
+      { id: "normal-completa", title: "Normal cuerpo completo", mode: "normal", minutes: 40, items: ["pesas-full", "gluteos-core", "masa-piernas"] }
+    ];
+
+    const state = {
+      mode: "all",
+      view: "library",
+      activeExercise: null,
+      timerSeconds: 0,
+      timerInterval: null,
+      stopAt: null
+    };
+
+    const els = {
+      search: document.getElementById("search"),
+      areaFilter: document.getElementById("areaFilter"),
+      videoSource: document.getElementById("videoSource"),
+      exerciseList: document.getElementById("exerciseList"),
+      routineList: document.getElementById("routineList"),
+      exerciseCount: document.getElementById("exerciseCount"),
+      routineCount: document.getElementById("routineCount"),
+      demoStage: document.getElementById("demoStage"),
+      demoVisual: document.getElementById("demoVisual"),
+      demoDose: document.getElementById("demoDose"),
+      demoSteps: document.getElementById("demoSteps"),
+      player: document.getElementById("player"),
+      videoEmpty: document.getElementById("videoEmpty"),
+      playerTitle: document.getElementById("playerTitle"),
+      openDriveBtn: document.getElementById("openDriveBtn"),
+      segmentName: document.getElementById("segmentName"),
+      segmentStart: document.getElementById("segmentStart"),
+      segmentEnd: document.getElementById("segmentEnd"),
+      segmentList: document.getElementById("segmentList"),
+      captureTime: document.getElementById("captureTime"),
+      saveSegment: document.getElementById("saveSegment"),
+      previewSegment: document.getElementById("previewSegment"),
+      copySegments: document.getElementById("copySegments"),
+      downloadSegments: document.getElementById("downloadSegments"),
+      importSegments: document.getElementById("importSegments"),
+      back5: document.getElementById("back5"),
+      forward5: document.getElementById("forward5"),
+      markStart: document.getElementById("markStart"),
+      markEnd: document.getElementById("markEnd"),
+      timerText: document.getElementById("timerText"),
+      timerStart: document.getElementById("timerStart"),
+      timerReset: document.getElementById("timerReset"),
+      safetyPanel: document.getElementById("safetyPanel"),
+      installPwa: document.getElementById("installPwa"),
+      refreshApp: document.getElementById("refreshApp"),
+      pwaStatus: document.getElementById("pwaStatus")
+    };
+
+    let deferredInstallPrompt = null;
+
+    function setPwaStatus(text, mode = "ready") {
+      els.pwaStatus.textContent = text;
+      els.pwaStatus.dataset.mode = mode;
+    }
+
+    function storedSegments() {
+      try { return JSON.parse(localStorage.getItem("rutinas_segmentos_v2") || "{}"); }
+      catch { return {}; }
+    }
+
+    function saveSegments(data) {
+      localStorage.setItem("rutinas_segmentos_v2", JSON.stringify(data));
+    }
+
+    function exportPayload() {
+      const segments = storedSegments();
+      const readable = Object.entries(segments).map(([id, seg]) => {
+        const ex = exercises.find(item => item.id === id);
+        const video = ex ? videos[ex.video] : null;
+        return {
+          id,
+          ejercicio: ex ? ex.title : id,
+          video: video ? video.file.replace("Videos/", "") : "",
+          parte: ex ? ex.area : "",
+          tipo: ex ? ex.mode : "",
+          nombre: seg.name,
+          inicio: formatTime(seg.start),
+          fin: formatTime(seg.end),
+          inicioSegundos: seg.start,
+          finSegundos: seg.end
+        };
+      });
+      return {
+        version: "rutinas-combinadas-v2",
+        exportado: new Date().toISOString(),
+        segments,
+        readable
+      };
+    }
+
+    function customSegment(ex) {
+      const all = storedSegments();
+      return all[ex.id] || null;
+    }
+
+    function neckSvg(kind) {
+      const className = kind === "tilt" ? "head-tilt" : kind === "turn" ? "head-turn" : kind === "chin" ? "head-chin" : "head-nod";
+      const guide = {
+        chin: '<path d="M232 91 H151" stroke="#176b87" stroke-width="4" stroke-linecap="round"/><path d="M162 82 L149 91 L162 100" fill="none" stroke="#176b87" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="180" y="38" text-anchor="middle" fill="#176b87" font-size="12" font-weight="800">desliza cabeza hacia atras</text>',
+        tilt: '<path d="M224 56 C252 82 251 116 222 144" fill="none" stroke="#176b87" stroke-width="4" stroke-linecap="round"/><path d="M225 132 L220 147 L235 141" fill="none" stroke="#176b87" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="180" y="38" text-anchor="middle" fill="#176b87" font-size="12" font-weight="800">inclina sin levantar hombro</text>',
+        turn: '<path d="M137 58 C108 82 108 116 138 140" fill="none" stroke="#176b87" stroke-width="4" stroke-linecap="round"/><path d="M134 128 L142 143 L124 140" fill="none" stroke="#176b87" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="180" y="38" text-anchor="middle" fill="#176b87" font-size="12" font-weight="800">gira lento y corto</text>',
+        nod: '<path d="M221 66 C244 92 240 126 209 148" fill="none" stroke="#176b87" stroke-width="4" stroke-linecap="round"/><path d="M213 136 L206 151 L223 146" fill="none" stroke="#176b87" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="180" y="38" text-anchor="middle" fill="#176b87" font-size="12" font-weight="800">flexiona y extiende poco</text>'
+      }[kind] || "";
+      return `
+        <svg viewBox="0 0 360 210" role="img" aria-label="Demostracion del ejercicio">
+          <defs>
+            <linearGradient id="bodyTone" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stop-color="#f7fafc"/>
+              <stop offset="1" stop-color="#cbd8df"/>
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="360" height="210" fill="#edf4f7"/>
+          <path d="M96 190 C109 156 137 136 180 136 C223 136 251 156 264 190 Z" fill="url(#bodyTone)" stroke="#4f6470" stroke-width="3"/>
+          <path d="M136 188 C147 165 162 153 180 153 C198 153 213 165 224 188" fill="none" stroke="#8da1ab" stroke-width="2"/>
+          <path d="M161 113 C164 133 196 133 199 113 L202 151 C193 158 167 158 158 151 Z" fill="#dbe6eb" stroke="#4f6470" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M180 56 V158" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 6" opacity=".75"/>
+          <g class="${className}">
+            <path d="M148 82 C148 50 168 31 191 34 C214 36 229 57 226 84 C225 101 218 114 207 122 C194 132 174 131 160 119 C152 111 148 98 148 82 Z" fill="#f7fafc" stroke="#4f6470" stroke-width="3"/>
+            <path d="M208 80 C220 85 225 94 224 105" fill="none" stroke="#6b7f8b" stroke-width="3" stroke-linecap="round"/>
+            <path d="M154 72 C169 58 196 56 222 66" fill="none" stroke="#6b7f8b" stroke-width="3" stroke-linecap="round"/>
+            <path d="M158 119 C174 132 195 132 210 120" fill="none" stroke="#6b7f8b" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          ${guide}
+          <text x="180" y="200" text-anchor="middle" fill="#667085" font-size="13" font-family="system-ui">Postura alta, hombros relajados, sin dolor</text>
+        </svg>
+      `;
+    }
+
+    function genericDemoSvg() {
+      return `
+        <svg viewBox="0 0 360 210" role="img" aria-label="Demostracion general">
+          <rect x="0" y="0" width="360" height="210" fill="#eaf2f6"/>
+          <circle cx="180" cy="58" r="28" fill="#f5d7c2" stroke="#7b5e4d" stroke-width="4"/>
+          <path d="M180 88 V140" stroke="#56717d" stroke-width="14" stroke-linecap="round"/>
+          <path d="M178 105 C135 112 116 132 104 162" fill="none" stroke="#56717d" stroke-width="12" stroke-linecap="round"/>
+          <path d="M182 105 C225 112 244 132 256 162" fill="none" stroke="#56717d" stroke-width="12" stroke-linecap="round"/>
+          <path d="M180 140 L148 184" stroke="#56717d" stroke-width="12" stroke-linecap="round"/>
+          <path d="M180 140 L212 184" stroke="#56717d" stroke-width="12" stroke-linecap="round"/>
+          <path d="M92 150 C114 132 136 132 156 146" fill="none" stroke="#176b87" stroke-width="4" stroke-linecap="round"/>
+          <path d="M268 150 C246 132 224 132 204 146" fill="none" stroke="#176b87" stroke-width="4" stroke-linecap="round"/>
+          <text x="180" y="198" text-anchor="middle" fill="#667085" font-size="13" font-family="system-ui">Sigue los pasos escritos y mantén control</text>
+        </svg>
+      `;
+    }
+
+    function demoSvg(ex) {
+      if (ex.area === "cuello") return `<div class="fitness-sprite ${ex.demo || "nod"}" role="img" aria-label="Demostracion de ${ex.title}"></div>`;
+      if (["wrist", "hands", "nerve-arm", "scapula"].includes(ex.demo)) return `<div class="upper-sprite ${ex.demo}" role="img" aria-label="Demostracion de ${ex.title}"></div>`;
+      if (["calf", "ankle", "march", "sitstand"].includes(ex.demo)) return `<div class="lower-sprite ${ex.demo}" role="img" aria-label="Demostracion de ${ex.title}"></div>`;
+      return genericDemoSvg();
+    }
+
+    function showDemo(ex) {
+      state.activeExercise = ex;
+      els.playerTitle.textContent = `${ex.title} · demo ilustrada`;
+      const video = videos[ex.video];
+      els.openDriveBtn.onclick = () => window.open(video.drive, "_blank");
+      els.demoStage.classList.remove("hidden");
+      els.player.classList.add("hidden");
+      els.videoEmpty.classList.add("hidden");
+      els.demoVisual.innerHTML = demoSvg(ex);
+      els.demoDose.innerHTML = `
+        <span class="tag">${ex.dose}</span>
+        ${ex.rest ? `<span class="tag">Descanso ${ex.rest}</span>` : ""}
+        ${ex.level ? `<span class="tag therapy">Nivel ${ex.level}</span>` : ""}
+      `;
+      els.demoSteps.innerHTML = ex.steps.map(step => `<li>${step}</li>`).join("");
+      editExerciseSegment(ex.id);
+    }
+
+    function parseTime(value) {
+      if (!value) return 0;
+      if (/^\d+$/.test(value.trim())) return Number(value.trim());
+      const parts = value.split(":").map(Number).filter(n => !Number.isNaN(n));
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      return 0;
+    }
+
+    function formatTime(seconds) {
+      seconds = Math.max(0, Math.round(seconds || 0));
+      const m = String(Math.floor(seconds / 60)).padStart(2, "0");
+      const s = String(seconds % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function filteredExercises() {
+      const q = els.search.value.trim().toLowerCase();
+      const area = els.areaFilter.value;
+      return exercises.filter(ex => {
+        const video = videos[ex.video];
+        const text = `${ex.title} ${ex.area} ${video.title} ${ex.steps.join(" ")}`.toLowerCase();
+        const modeOk = state.mode === "all" || state.mode === ex.mode || (state.mode === "quick" && ex.dose.includes("min"));
+        const areaOk = area === "all" || ex.area === area;
+        const qOk = !q || text.includes(q);
+        return modeOk && areaOk && qOk;
+      });
+    }
+
+    function filteredRoutines() {
+      return routines.filter(r => state.mode === "all" || state.mode === r.mode || (state.mode === "therapeutic" && r.mode === "quick"));
+    }
+
+    function renderExercises() {
+      const list = filteredExercises();
+      els.exerciseCount.textContent = list.length;
+      els.exerciseList.innerHTML = list.map(ex => {
+        const seg = customSegment(ex);
+        const start = seg ? seg.start : ex.start;
+        const end = seg ? seg.end : ex.end;
+        return `
+          <article class="exercise-card">
+            <h3>${ex.title}</h3>
+            <div class="meta">
+              <span class="tag ${ex.mode === "therapeutic" ? "therapy" : "normal"}">${ex.mode === "therapeutic" ? "Terapeutico" : "Normal"}</span>
+              <span class="tag">${ex.area}</span>
+              <span class="tag">${ex.dose}</span>
+              ${ex.rest ? `<span class="tag">Descanso ${ex.rest}</span>` : ""}
+              ${ex.level ? `<span class="tag therapy">${ex.level}</span>` : ""}
+              <span class="tag">${formatTime(start)}-${formatTime(end)}</span>
+            </div>
+            <ul class="steps">${ex.steps.map(s => `<li>${s}</li>`).join("")}</ul>
+            <div class="card-actions">
+              <button class="btn" onclick="showExerciseDemo('${ex.id}')">Ver demo</button>
+              <button class="btn" onclick="playExercise('${ex.id}')">Ver fragmento</button>
+              <button class="btn secondary" onclick="setTimer(${Math.max(30, end - start)})">Timer ${formatTime(end - start)}</button>
+              <button class="btn ghost" onclick="editExerciseSegment('${ex.id}')">Editar marca</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderRoutines() {
+      const list = filteredRoutines();
+      els.routineCount.textContent = list.length;
+      els.routineList.innerHTML = list.map(r => {
+        const names = r.items.map(id => exercises.find(ex => ex.id === id)?.title || id);
+        return `
+          <article class="routine-card">
+            <h3>${r.title}</h3>
+            <div class="meta">
+              <span class="tag ${r.mode === "normal" ? "normal" : "therapy"}">${r.mode}</span>
+              <span class="tag">${r.minutes} min</span>
+            </div>
+            <ul class="steps">${names.map(n => `<li>${n}</li>`).join("")}</ul>
+            <div class="card-actions">
+              <button class="btn" onclick="startRoutine('${r.id}')">Iniciar</button>
+              <button class="btn secondary" onclick="setTimer(${r.minutes * 60})">Timer</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderSegments() {
+      const segs = storedSegments();
+      const rows = exercises.map(ex => {
+        const seg = segs[ex.id] || { name: "Predeterminado", start: ex.start, end: ex.end };
+        return `
+          <div class="segment-row">
+            <strong>${ex.title}</strong>
+            <small>${seg.name}: ${formatTime(seg.start)}-${formatTime(seg.end)}</small>
+            <div class="card-actions">
+              <button class="btn secondary" onclick="playExercise('${ex.id}')">Probar</button>
+              <button class="btn ghost" onclick="editExerciseSegment('${ex.id}')">Editar</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      els.segmentList.innerHTML = rows;
+    }
+
+    function renderAll() {
+      renderExercises();
+      renderRoutines();
+      renderSegments();
+      document.querySelectorAll("[data-section]").forEach(el => {
+        if (state.view === "library") {
+          el.classList.toggle("hidden", el.dataset.section === "segments" || el.dataset.section === "safety");
+        } else if (state.view === "routines") {
+          el.classList.toggle("hidden", el.dataset.section === "library" || el.dataset.section === "segments" || el.dataset.section === "safety");
+        } else if (state.view === "segments") {
+          el.classList.toggle("hidden", el.dataset.section === "routines" || el.dataset.section === "library" || el.dataset.section === "safety");
+        } else if (state.view === "safety") {
+          el.classList.toggle("hidden", el.dataset.section !== "safety");
+        }
+      });
+    }
+
+    function getSegment(ex) {
+      const seg = customSegment(ex);
+      return seg || { name: ex.title, start: ex.start, end: ex.end };
+    }
+
+    function showExerciseDemo(id) {
+      const ex = exercises.find(item => item.id === id);
+      if (!ex) return;
+      showDemo(ex);
+    }
+
+    function playExercise(id) {
+      const ex = exercises.find(item => item.id === id);
+      if (!ex) return;
+      if (els.videoSource.value === "demo") {
+        showDemo(ex);
+        return;
+      }
+      state.activeExercise = ex;
+      const video = videos[ex.video];
+      const seg = getSegment(ex);
+      els.playerTitle.textContent = `${ex.title} · ${video.title}`;
+      els.openDriveBtn.onclick = () => window.open(video.drive, "_blank");
+      els.demoStage.classList.add("hidden");
+      els.videoEmpty.classList.add("hidden");
+      els.player.classList.remove("hidden");
+      state.stopAt = seg.end;
+
+      if (els.videoSource.value === "drive") {
+        window.open(video.drive, "_blank");
+        return;
+      }
+
+      const desiredSrc = video.file;
+      if (!els.player.src.endsWith(encodeURI(desiredSrc))) {
+        els.player.src = desiredSrc;
+      }
+      els.player.currentTime = seg.start;
+      els.player.play().catch(() => {});
+      setTimer(Math.max(15, seg.end - seg.start));
+      editExerciseSegment(id);
+    }
+
+    function editExerciseSegment(id) {
+      const ex = exercises.find(item => item.id === id);
+      if (!ex) return;
+      state.activeExercise = ex;
+      const seg = getSegment(ex);
+      els.segmentName.value = seg.name || ex.title;
+      els.segmentStart.value = formatTime(seg.start);
+      els.segmentEnd.value = formatTime(seg.end);
+      document.querySelector(".video-area").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function startRoutine(id) {
+      const routine = routines.find(item => item.id === id);
+      if (!routine) return;
+      const first = routine.items[0];
+      playExercise(first);
+      setTimer(routine.minutes * 60);
+    }
+
+    els.player.addEventListener("timeupdate", () => {
+      if (state.stopAt && els.player.currentTime >= state.stopAt) {
+        els.player.pause();
+        state.stopAt = null;
+      }
+    });
+
+    els.saveSegment.addEventListener("click", () => {
+      if (!state.activeExercise) return;
+      const data = storedSegments();
+      data[state.activeExercise.id] = {
+        name: els.segmentName.value.trim() || state.activeExercise.title,
+        start: parseTime(els.segmentStart.value),
+        end: parseTime(els.segmentEnd.value)
+      };
+      saveSegments(data);
+      renderAll();
+    });
+
+    els.previewSegment.addEventListener("click", () => {
+      if (!state.activeExercise) return;
+      const start = parseTime(els.segmentStart.value);
+      const end = parseTime(els.segmentEnd.value);
+      state.stopAt = end;
+      els.player.currentTime = start;
+      els.player.play().catch(() => {});
+      setTimer(Math.max(15, end - start));
+    });
+
+    els.copySegments.addEventListener("click", async () => {
+      const text = JSON.stringify(exportPayload(), null, 2);
+      try {
+        await navigator.clipboard.writeText(text);
+        els.copySegments.textContent = "Copiado";
+        setTimeout(() => els.copySegments.textContent = "Copiar marcadores", 1400);
+      } catch {
+        prompt("Copia estos marcadores:", text);
+      }
+    });
+
+    els.downloadSegments.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(exportPayload(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "marcadores-rutinas-v2.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    els.importSegments.addEventListener("change", async () => {
+      const file = els.importSegments.files && els.importSegments.files[0];
+      if (!file) return;
+      try {
+        const payload = JSON.parse(await file.text());
+        const incoming = payload.segments || payload;
+        saveSegments(incoming);
+        renderAll();
+      } catch {
+        alert("No pude importar ese JSON.");
+      } finally {
+        els.importSegments.value = "";
+      }
+    });
+
+    els.captureTime.addEventListener("click", () => {
+      const t = formatTime(els.player.currentTime || 0);
+      if (!els.segmentStart.value || els.segmentStart.value === "00:00") els.segmentStart.value = t;
+      else els.segmentEnd.value = t;
+    });
+
+    els.back5.addEventListener("click", () => {
+      els.player.currentTime = Math.max(0, (els.player.currentTime || 0) - 5);
+    });
+
+    els.forward5.addEventListener("click", () => {
+      els.player.currentTime = (els.player.currentTime || 0) + 5;
+    });
+
+    els.markStart.addEventListener("click", () => {
+      els.segmentStart.value = formatTime(els.player.currentTime || 0);
+    });
+
+    els.markEnd.addEventListener("click", () => {
+      els.segmentEnd.value = formatTime(els.player.currentTime || 0);
+    });
+
+    function setTimer(seconds) {
+      state.timerSeconds = Math.max(0, Math.round(seconds));
+      updateTimer();
+      clearInterval(state.timerInterval);
+      state.timerInterval = null;
+      els.timerStart.textContent = "Iniciar";
+    }
+
+    function updateTimer() {
+      els.timerText.textContent = formatTime(state.timerSeconds);
+    }
+
+    els.timerStart.addEventListener("click", () => {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+        els.timerStart.textContent = "Continuar";
+        return;
+      }
+      if (state.timerSeconds <= 0) setTimer(60);
+      els.timerStart.textContent = "Pausar";
+      state.timerInterval = setInterval(() => {
+        state.timerSeconds -= 1;
+        updateTimer();
+        if (state.timerSeconds <= 0) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+          els.timerStart.textContent = "Iniciar";
+          if (navigator.vibrate) navigator.vibrate([200, 80, 200]);
+        }
+      }, 1000);
+    });
+
+    els.timerReset.addEventListener("click", () => {
+      clearInterval(state.timerInterval);
+      state.timerInterval = null;
+      setTimer(0);
+    });
+
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.mode = btn.dataset.mode;
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.view = btn.dataset.view;
+        renderAll();
+      });
+    });
+
+    els.search.addEventListener("input", renderAll);
+    els.areaFilter.addEventListener("change", renderAll);
+    els.videoSource.addEventListener("change", () => {
+      if (state.activeExercise) playExercise(state.activeExercise.id);
+    });
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      els.installPwa.classList.remove("hidden");
+      setPwaStatus("Instalacion disponible");
+    });
+
+    els.installPwa.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      els.installPwa.classList.add("hidden");
+      setPwaStatus(choice.outcome === "accepted" ? "App instalada" : "Instalacion pendiente");
+    });
+
+    els.refreshApp.addEventListener("click", async () => {
+      if (!("serviceWorker" in navigator)) {
+        setPwaStatus("Cache no disponible en este navegador");
+        return;
+      }
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(registrations.map(reg => reg.update()));
+      setPwaStatus("Cache actualizado");
+      setTimeout(() => setPwaStatus(navigator.onLine ? "Lista para uso offline" : "Modo offline"), 1600);
+    });
+
+    window.addEventListener("appinstalled", () => {
+      setPwaStatus("App instalada");
+      els.installPwa.classList.add("hidden");
+    });
+
+    window.addEventListener("online", () => setPwaStatus("Lista para uso offline"));
+    window.addEventListener("offline", () => setPwaStatus("Modo offline"));
+
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("./sw.js")
+        .then(() => setPwaStatus(navigator.onLine ? "Lista para uso offline" : "Modo offline"))
+        .catch(() => setPwaStatus("Sin cache offline"));
+    } else if (location.protocol === "file:") {
+      setPwaStatus("Abierta como archivo");
+    }
+
+    els.player.classList.add("hidden");
+    els.demoStage.classList.add("hidden");
+    renderAll();
+  </script>
+</body>
+</html>
